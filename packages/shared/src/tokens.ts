@@ -1,6 +1,6 @@
 /**
  * Matka King Design Tokens — Google Pay Material You Dark Theme Only
- * Synced with DESIGN.md
+ * Synced directly with DESIGN.md
  */
 export const BRAND_TOKENS = {
   brandName: 'MATKA KING',
@@ -8,30 +8,41 @@ export const BRAND_TOKENS = {
   packageName: 'com.matkaking.app',
   themeMode: 'dark' as const,
   colors: {
-    // Google Material You Dark Surfaces
+    // Official Google Pay Dark Surface Tokens
     canvas: '#131314',
-    canvasWarm: '#191A1D',
-    card: '#1E1F22',
-    cardElevated: '#282A2F',
-    border: '#32353B',
-    borderSubtle: '#26282D',
+    canvasWarm: '#131314',
+    card: '#1E1F20',
+    cardElevated: '#282A2C',
+    border: '#444746',
+    borderSubtle: '#2E3033',
 
-    // Typography Ink on Dark
+    // Dark Text Hierarchy
     inkPrimary: '#E3E3E3',
     inkBody: '#C4C7C5',
-    inkMuted: '#8E918F',
+    inkMuted: '#9AA0A6',
 
-    // Google Pay Accents
+    // Google Pay Material You Dark Primary Tokens
     primary: '#A8C7FA',
     primaryHover: '#8AB4F8',
-    onPrimary: '#062E6F',
-    accentBlue: '#8AB4F8',
+    onPrimary: '#041E49',
+    accentBlue: '#A8C7FA',
     vividBlue: '#1A73E8',
-    primarySoft: '#004A77',
-    onPrimarySoft: '#C2E7FF',
-    primaryBorder: '#1D4B7A',
+    primarySoft: '#0842A0',
+    onPrimarySoft: '#D3E3FD',
+    primaryBorder: '#1B56B3',
 
-    // Status Semantics (Material You Dark)
+    // Google 4-Color Brand Accents
+    gpayBlue: '#4285F4',
+    gpayGreen: '#34A853',
+    gpayYellow: '#FBBC05',
+    gpayRed: '#EA4335',
+
+    // Conversational Chat Bubbles (Dark M3)
+    bubbleSent: '#0842A0',
+    bubbleSentText: '#D3E3FD',
+    bubbleReceived: '#1E1F20',
+
+    // Status Semantics (Dark M3 Contrast >= 4.5:1)
     success: '#6DD58C',
     successStrong: '#6DD58C',
     onSuccess: '#04210E',
@@ -44,15 +55,15 @@ export const BRAND_TOKENS = {
 
     // Admin Console Surfaces
     adminSidebar: '#131314',
-    adminSidebarElevated: '#1E1F22',
-    adminActivePill: '#004A77',
-    adminActiveText: '#C2E7FF',
+    adminSidebarElevated: '#1E1F20',
+    adminActivePill: '#0842A0',
+    adminActiveText: '#D3E3FD',
   },
   radius: {
     none: 0,
     sm: 8,
-    md: 12,
-    lg: 16,
+    md: 16,
+    lg: 20,
     xl: 24,
     full: 9999,
   },

@@ -26,29 +26,29 @@
   --color-ring: var(--ring);
 }
 
-/* Google Pay Material You Dark Theme Only */
+/* Google Pay (India) Material Design 3 Dark Theme Only */
 :root,
 .dark {
   color-scheme: dark;
   --background: #131314;
   --foreground: #e3e3e3;
-  --card: #1e1f22;
+  --card: #1e1f20;
   --card-foreground: #e3e3e3;
-  --popover: #282a2f;
+  --popover: #282a2c;
   --popover-foreground: #e3e3e3;
   --primary: #a8c7fa;
-  --primary-foreground: #062e6f;
-  --secondary: #282a2f;
+  --primary-foreground: #041e49;
+  --secondary: #282a2c;
   --secondary-foreground: #e3e3e3;
-  --muted: #282a2f;
-  --muted-foreground: #9aa0a6;
-  --accent: #004a77;
-  --accent-foreground: #c2e7ff;
+  --muted: #282a2c;
+  --muted-foreground: #c4c7c5;
+  --accent: #0842a0;
+  --accent-foreground: #d3e3fd;
   --destructive: #f2b8b5;
   --destructive-foreground: #601410;
-  --border: #303339;
-  --input: #3c4043;
-  --ring: #8ab4f8;
+  --border: #444746;
+  --input: #444746;
+  --ring: #a8c7fa;
 }
 
 @layer base {

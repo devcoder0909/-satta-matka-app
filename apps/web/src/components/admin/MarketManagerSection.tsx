@@ -293,7 +293,7 @@ export function MarketManagerSection({
                   id="mkt-cat"
                   value={newMarket.category}
                   onChange={(e) => setNewMarket({ ...newMarket, category: e.target.value as 'day' | 'night' })}
-                  className="flex h-11 w-full rounded-2xl border border-input bg-[#282A2F] px-3.5 text-sm text-foreground"
+                  className="flex h-11 w-full rounded-2xl border border-[#444746] bg-[#282A2C] px-3.5 text-sm text-foreground"
                 >
                   <option value="day">Day</option>
                   <option value="night">Night</option>

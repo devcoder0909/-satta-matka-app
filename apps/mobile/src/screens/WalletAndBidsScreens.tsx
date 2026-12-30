@@ -1,7 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowDownLeft, ArrowUpRight, ReceiptText } from 'lucide-react-native';
+import {
+  AlertCircle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  ReceiptText,
+} from 'lucide-react-native';
 import { mobileFetch } from '../api/client';
 import { AppButton, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
@@ -60,9 +68,9 @@ export function WalletScreen({ navigation }: { navigation: any }) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas, justifyContent: 'center', padding: 24 }]}>
         <Card style={{ gap: 14, alignItems: 'center' }}>
-          <Text style={[styles.title, { color: colors.inkPrimary }]}>Sign in to view Wallet</Text>
+          <Text style={[styles.title, { color: colors.inkPrimary }]}>Sign in to view Money</Text>
           <Text style={{ fontSize: 13, color: colors.inkMuted, textAlign: 'center' }}>
-            Manage deposits, withdrawals, bank accounts, and transaction history.
+            Manage deposits, withdrawals, bank accounts, and conversational transaction history.
           </Text>
           <AppButton title="Log in / Sign up" onPress={() => navigation.navigate('Auth')} style={{ width: '100%' }} />
         </Card>
@@ -73,7 +81,36 @@ export function WalletScreen({ navigation }: { navigation: any }) {
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <View style={[styles.topHeader, { backgroundColor: colors.canvas }]}>
-        <Text style={[styles.headerTitle, { color: colors.inkPrimary }]}>Money &amp; History</Text>
+        <Text style={[styles.headerTitle, { color: colors.inkPrimary }]}>Money</Text>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accentBlue, fontVariant: ['tabular-nums'] }}>
+          ₹{user.walletBalance}
+        </Text>
+      </View>
+
+      <View style={[styles.filterRow, { paddingHorizontal: 16, paddingBottom: 8 }]}>
+        {(['ALL', 'DEPOSIT', 'WITHDRAW'] as const).map((f) => (
+          <Pressable
+            key={f}
+            onPress={() => setFilter(f)}
+            style={[
+              styles.filterPill,
+              {
+                backgroundColor: filter === f ? colors.primarySoft : colors.card,
+                borderColor: filter === f ? colors.primaryBorder : colors.borderSubtle,
+              },
+            ]}
+          >
+            <Text
+              style={{
+                fontSize: 12,
+                fontWeight: '700',
+                color: filter === f ? colors.onPrimarySoft : colors.inkMuted,
+              }}
+            >
+              {f === 'ALL' ? 'All Activity' : f === 'DEPOSIT' ? 'Added' : 'Withdrawn'}
+            </Text>
+          </Pressable>
+        ))}
       </View>
 
       <FlatList
@@ -81,133 +118,86 @@ export function WalletScreen({ navigation }: { navigation: any }) {
         keyExtractor={(t) => String(t.txn_id)}
         contentContainerStyle={styles.listContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accentBlue} />}
-        ListHeaderComponent={
-          <View style={{ gap: 16, marginBottom: 12 }}>
-            <View style={[styles.moneyCard, { backgroundColor: '#192338', borderColor: '#263554' }]}>
-              <View>
-                <Text style={{ fontSize: 12, fontWeight: '600', color: colors.inkBody }}>Available balance</Text>
-                <Text style={[styles.balHero, { color: colors.inkPrimary }]}>₹{user.walletBalance}</Text>
-              </View>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <AppButton
-                  title="Add Money"
-                  variant="primary"
-                  icon={<ArrowDownLeft color={colors.onPrimary} size={18} />}
-                  onPress={() => navigation.navigate('Deposit')}
-                  style={{ flex: 1 }}
-                />
-                <AppButton
-                  title="Withdraw"
-                  variant="tonal"
-                  icon={<ArrowUpRight color={colors.onPrimarySoft} size={18} />}
-                  onPress={() => navigation.navigate('Withdraw')}
-                  style={{ flex: 1 }}
-                />
-              </View>
-            </View>
-
-            <View style={styles.rowBetween}>
-              <Text style={{ fontSize: 17, fontWeight: '800', color: colors.inkPrimary }}>Transaction history</Text>
-            </View>
-
-            <View style={styles.filterRow}>
-              {(['ALL', 'DEPOSIT', 'WITHDRAW'] as const).map((f) => (
-                <Pressable
-                  key={f}
-                  onPress={() => setFilter(f)}
-                  style={[
-                    styles.filterPill,
-                    {
-                      backgroundColor: filter === f ? colors.primarySoft : colors.card,
-                      borderColor: filter === f ? colors.primaryBorder : colors.borderSubtle,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: filter === f ? colors.onPrimarySoft : colors.inkMuted,
-                    }}
-                  >
-                    {f === 'ALL' ? 'All History' : f === 'DEPOSIT' ? 'Deposits' : 'Withdrawals'}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        }
-        renderItem={({ item, index }) => {
+        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        renderItem={({ item }) => {
           const isDeposit = item.type === 'DEPOSIT';
-          const isFirst = index === 0;
-          const isLast = index === txns.length - 1;
-          const tone =
-            item.status === 'SUCCESS' || item.status === 'PAID'
-              ? 'success'
-              : item.status === 'REJECTED' || item.status === 'FAILED'
-              ? 'danger'
-              : 'warning';
+          const isSuccess = item.status === 'SUCCESS' || item.status === 'PAID';
+          const isFailed = item.status === 'REJECTED' || item.status === 'FAILED';
+          const StatusIcon = isSuccess ? CheckCircle2 : isFailed ? AlertCircle : Clock;
+          const statusColor = isSuccess ? colors.success : isFailed ? colors.danger : colors.warning;
+
           return (
-            <View
-              style={[
-                styles.groupedTxnRow,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.borderSubtle,
-                  borderTopLeftRadius: isFirst ? 22 : 0,
-                  borderTopRightRadius: isFirst ? 22 : 0,
-                  borderBottomLeftRadius: isLast ? 22 : 0,
-                  borderBottomRightRadius: isLast ? 22 : 0,
-                  borderTopWidth: isFirst ? 1 : 0,
-                  borderBottomWidth: 1,
-                },
-              ]}
-            >
-              <View style={styles.rowBetween}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
-                  <View
-                    style={[
-                      styles.txnCircle,
-                      { backgroundColor: isDeposit ? colors.successSoft : colors.primarySoft },
-                    ]}
-                  >
-                    {isDeposit ? (
-                      <ArrowDownLeft color={colors.success} size={18} />
-                    ) : (
-                      <ArrowUpRight color={colors.onPrimarySoft} size={18} />
-                    )}
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ fontWeight: '700', fontSize: 14, color: colors.inkPrimary }}>
-                      {isDeposit ? 'Wallet Deposit' : 'Withdrawal'}
-                    </Text>
-                    <Text style={{ fontSize: 11, color: colors.inkMuted }} numberOfLines={1}>
-                      {item.req_code} · {item.utr_number ? `UTR ${item.utr_number}` : item.destination_masked || item.method}
+            <View style={{ alignItems: isDeposit ? 'flex-end' : 'flex-start' }}>
+              <View
+                style={[
+                  styles.chatBubble,
+                  isDeposit
+                    ? {
+                        backgroundColor: colors.bubbleSent,
+                        borderBottomRightRadius: 4,
+                      }
+                    : {
+                        backgroundColor: colors.card,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                        borderBottomLeftRadius: 4,
+                      },
+                ]}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '600', color: isDeposit ? colors.bubbleSentText : colors.inkBody }}>
+                  {isDeposit ? 'You added' : `Withdrawal (${item.method})`}
+                </Text>
+                <Text style={[styles.bubbleAmount, { color: colors.inkPrimary }]}>₹{item.amount}</Text>
+
+                <View style={styles.bubbleStatusRow}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
+                    <StatusIcon color={statusColor} size={15} />
+                    <Text style={{ fontSize: 12, fontWeight: '600', color: statusColor }}>
+                      {item.status} · {item.req_code}
                     </Text>
                   </View>
+                  <ChevronRight color={isDeposit ? colors.bubbleSentText : colors.inkMuted} size={16} />
                 </View>
-                <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      fontWeight: '800',
-                      color: isDeposit ? colors.success : colors.inkPrimary,
-                      fontVariant: ['tabular-nums'],
-                    }}
-                  >
-                    {isDeposit ? '+' : '-'}₹{item.amount}
+
+                <Text style={{ fontSize: 11, color: isDeposit ? colors.bubbleSentText : colors.inkMuted }}>
+                  {item.utr_number ? `UTR ${item.utr_number}` : item.destination_masked || item.created_at}
+                </Text>
+                {item.admin_note ? (
+                  <Text style={{ fontSize: 11, color: isDeposit ? colors.bubbleSentText : colors.inkMuted }}>
+                    Note: {item.admin_note}
                   </Text>
-                  <StatusBadge label={item.status} tone={tone} />
-                </View>
+                ) : null}
               </View>
-              {item.admin_note ? <Text style={{ fontSize: 11, color: colors.inkMuted }}>Note: {item.admin_note}</Text> : null}
             </View>
           );
         }}
         ListEmptyComponent={
-          <Text style={{ textAlign: 'center', color: colors.inkMuted, marginTop: 28 }}>No transactions yet.</Text>
+          <Card style={{ alignItems: 'center', gap: 8, marginTop: 18 }}>
+            <Text style={{ fontWeight: '700', fontSize: 15, color: colors.inkPrimary }}>No payment activity yet</Text>
+            <Text style={{ fontSize: 12, color: colors.inkMuted, textAlign: 'center' }}>
+              Tap Add Money below to start a fast UPI transfer.
+            </Text>
+          </Card>
         }
       />
+
+      {/* Sticky GPay Chat Action Footer */}
+      <View style={[styles.stickyFooter, { backgroundColor: colors.card, borderTopColor: colors.borderSubtle }]}>
+        <AppButton
+          title="Add Money"
+          variant="primary"
+          icon={<ArrowDownLeft color={colors.onPrimary} size={18} />}
+          onPress={() => navigation.navigate('Deposit')}
+          style={{ flex: 1 }}
+        />
+        <AppButton
+          title="Withdraw"
+          variant="outline"
+          icon={<ArrowUpRight color={colors.inkPrimary} size={18} />}
+          onPress={() => navigation.navigate('Withdraw')}
+          style={{ flex: 1 }}
+        />
+      </View>
     </SafeAreaView>
   );
 }
@@ -311,15 +301,32 @@ export function BidsScreen({ navigation }: { navigation: any }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  topHeader: { height: 56, paddingHorizontal: 16, justifyContent: 'center' },
-  headerTitle: { fontSize: 22, fontWeight: '800' },
+  topHeader: {
+    height: 56,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerTitle: { fontSize: 22, fontWeight: '700' },
   title: { fontSize: 18, fontWeight: '800' },
-  listContent: { padding: 16, paddingBottom: 28 },
-  moneyCard: { borderRadius: 28, borderWidth: 1, padding: 20, gap: 16 },
-  balHero: { fontSize: 36, fontWeight: '800', fontVariant: ['tabular-nums'], marginTop: 2 },
+  listContent: { padding: 16, paddingBottom: 24 },
   filterRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   filterPill: { minHeight: 38, paddingHorizontal: 16, borderRadius: 9999, borderWidth: 1, justifyContent: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  groupedTxnRow: { borderLeftWidth: 1, borderRightWidth: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 6 },
-  txnCircle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  chatBubble: {
+    width: '84%',
+    borderRadius: 20,
+    padding: 16,
+    gap: 6,
+  },
+  bubbleAmount: { fontSize: 28, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  bubbleStatusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+  stickyFooter: {
+    borderTopWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    gap: 10,
+  },
 });

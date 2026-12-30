@@ -122,7 +122,7 @@ export function SettingsSection() {
             <Button onClick={() => saveSetting('brand_config', data.brand)} disabled={savingKey === 'brand_config'}>
               <Save className="h-4 w-4" aria-hidden="true" /> Save Brand Config
             </Button>
-            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-[#282A2F] px-4 text-sm font-semibold hover:bg-[#32353B]">
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
               <Upload className="h-4 w-4" aria-hidden="true" /> Upload Brand Logo
               <input
                 type="file"
@@ -160,7 +160,7 @@ export function SettingsSection() {
                   authConfig: { ...data.authConfig, mode: e.target.value as SettingsBundle['authConfig']['mode'] },
                 })
               }
-              className="flex h-11 w-full rounded-2xl border border-input bg-[#282A2F] px-3.5 text-sm text-foreground"
+              className="flex h-11 w-full rounded-2xl border border-[#444746] bg-[#282A2C] px-3.5 text-sm text-foreground"
             >
               <option value="demo">Demo Auth (In-App Code 1234 — $0 Free)</option>
               <option value="msg91">MSG91 SMS OTP (Live Provider)</option>
@@ -247,7 +247,7 @@ export function SettingsSection() {
             <Button onClick={() => saveSetting('payment_config', data.payment)} disabled={savingKey === 'payment_config'}>
               <Save className="h-4 w-4" aria-hidden="true" /> Save Payment Config
             </Button>
-            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-[#282A2F] px-4 text-sm font-semibold hover:bg-[#32353B]">
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
               <Upload className="h-4 w-4" aria-hidden="true" /> Upload QR
               <input
                 type="file"

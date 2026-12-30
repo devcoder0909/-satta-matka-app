@@ -40,7 +40,7 @@ export function Sidebar({ children, className }: { children: React.ReactNode; cl
       )}
       <aside
         className={cn(
-          'flex shrink-0 flex-col bg-[#131314] text-[#E3E3E3] border-r border-[#26282D] transition-all duration-200 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 lg:sticky lg:top-0 lg:h-screen',
+          'flex shrink-0 flex-col bg-[#131314] text-[#E3E3E3] border-r border-[#444746]/60 transition-all duration-200 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 lg:sticky lg:top-0 lg:h-screen',
           open ? 'w-64' : 'w-[76px]',
           mobileOpen ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full',
           className

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -9,18 +10,23 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  BadgeCheck,
   Bell,
   Building2,
   ChevronRight,
+  Copy,
   Crown,
+  Dice2,
   LineChart,
   Moon,
   Play,
   ReceiptText,
   Search,
+  ShieldCheck,
   Sun,
   Trophy,
   X,
@@ -31,12 +37,13 @@ import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
 const AVATAR_TONES = [
-  { bg: '#004A77', fg: '#C2E7FF' },
+  { bg: '#0842A0', fg: '#D3E3FD' },
   { bg: '#0F3820', fg: '#6DD58C' },
   { bg: '#3A2C0F', fg: '#FDD663' },
   { bg: '#2C2147', fg: '#D0BCFF' },
-  { bg: '#1D3648', fg: '#8AB4F8' },
-  { bg: '#39222C', fg: '#F2B8B5' },
+  { bg: '#1D3648', fg: '#A8C7FA' },
+  { bg: '#410E0B', fg: '#F2B8B5' },
+  { bg: '#1A3A3A', fg: '#80DEEA' },
 ] as const;
 
 export function HomeScreen({ navigation }: { navigation: any }) {
@@ -45,13 +52,12 @@ export function HomeScreen({ navigation }: { navigation: any }) {
   const brandTitle = (bootstrap?.brand.brandName || BRAND_TOKENS.brandName).toUpperCase();
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState<'all' | 'day' | 'night'>('all');
+  const [showAllOpenGrid, setShowAllOpenGrid] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
-  const liveGridMarkets = useMemo(
-    () =>
-      markets
-        .filter((m) => m.status === 'running' && (m.availability.openAllowed || m.availability.closeAllowed))
-        .slice(0, 8),
+  const runningMarkets = useMemo(
+    () => markets.filter((m) => m.status === 'running' && (m.availability.openAllowed || m.availability.closeAllowed)),
     [markets]
   );
 
@@ -80,7 +86,26 @@ export function HomeScreen({ navigation }: { navigation: any }) {
     navigation.navigate('GamePicker', { market: item });
   }
 
+  function handleQuickPlayFirst() {
+    const first = runningMarkets[0] ?? markets[0];
+    if (!first) return;
+    openMarket(first);
+  }
+
+  function handleCopyAccountId() {
+    Haptics.selectionAsync().catch(() => {});
+    if (!user) {
+      navigation.navigate('Auth');
+      return;
+    }
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 1800);
+    Alert.alert('Account ID', `+91 ${user.mobile}${user.referralCode ? ` · Referral ${user.referralCode}` : ''}`);
+  }
+
   function renderHeader() {
+    const visibleGrid = showAllOpenGrid ? runningMarkets : runningMarkets.slice(0, 7);
+
     return (
       <View style={styles.listHeaderWrap}>
         {bootstrap?.availability.paused && (
@@ -91,19 +116,25 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           </View>
         )}
 
-        {/* GPay Atmospheric Balance / Welcome Banner */}
+        {/* GPay Material 3 Hero Wallet / Onboarding Card */}
         {user ? (
-          <View style={[styles.gpayBanner, { backgroundColor: '#192338', borderColor: '#263554' }]}>
+          <View style={[styles.gpayBanner, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
             <View style={styles.walletTopRow}>
               <View style={styles.brandChip}>
-                <Crown color={colors.accentBlue} size={15} />
-                <Text style={[styles.brandChipTxt, { color: colors.accentBlue }]}>{brandTitle}</Text>
+                <View style={styles.fourDots}>
+                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayBlue }]} />
+                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayRed }]} />
+                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayYellow }]} />
+                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayGreen }]} />
+                </View>
+                <Text style={[styles.brandChipTxt, { color: colors.inkBody }]}>{brandTitle}</Text>
+                <BadgeCheck color={colors.accentBlue} size={15} />
               </View>
               <StatusBadge label={`+91 ${user.mobile}`} tone="neutral" />
             </View>
 
             <View>
-              <Text style={[styles.balLabel, { color: colors.inkBody }]}>Wallet balance</Text>
+              <Text style={[styles.balLabel, { color: colors.inkMuted }]}>Wallet balance</Text>
               <Text style={[styles.balValue, { color: colors.inkPrimary }]}>₹{user.walletBalance}</Text>
             </View>
 
@@ -131,15 +162,20 @@ export function HomeScreen({ navigation }: { navigation: any }) {
             </View>
           </View>
         ) : (
-          <View style={[styles.gpayBanner, { backgroundColor: '#192338', borderColor: '#263554' }]}>
+          <View style={[styles.gpayBanner, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
             <View style={styles.guestRow}>
               <View style={{ flex: 1, gap: 6 }}>
                 <View style={styles.brandChip}>
-                  <Crown color={colors.accentBlue} size={15} />
-                  <Text style={[styles.brandChipTxt, { color: colors.accentBlue }]}>{brandTitle}</Text>
+                  <View style={styles.fourDots}>
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayBlue }]} />
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayRed }]} />
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayYellow }]} />
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayGreen }]} />
+                  </View>
+                  <Text style={[styles.brandChipTxt, { color: colors.inkBody }]}>{brandTitle}</Text>
                 </View>
                 <Text style={[styles.spotlightTitle, { color: colors.inkPrimary }]}>
-                  Fast results.{'\n'}Instant wallet.
+                  Fast play.{'\n'}Instant wallet.
                 </Text>
                 <Text style={[styles.spotlightSub, { color: colors.inkBody }]}>
                   Sign in with phone &amp; 4-digit MPIN
@@ -152,29 +188,33 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                 </Pressable>
               </View>
               <View style={[styles.guestEmblem, { backgroundColor: colors.primarySoft }]}>
-                <Crown color={colors.onPrimarySoft} size={32} />
+                <Crown color={colors.onPrimarySoft} size={30} />
               </View>
             </View>
           </View>
         )}
 
-        {/* GPay 4-Column Circular Shortcuts */}
-        <View style={styles.quickStrip}>
+        {/* GPay 4x2 Quick Action Grid (8 core triggers) */}
+        <View style={styles.quickGrid8}>
           {[
-            { label: 'Add\nMoney', icon: ArrowDownLeft, onPress: () => navigation.navigate(user ? 'Deposit' : 'Auth') },
-            { label: 'My\nBids', icon: ReceiptText, onPress: () => navigation.navigate('BidsTab') },
-            { label: 'Panel\nCharts', icon: LineChart, onPress: () => navigation.navigate('ChartsTab') },
+            { label: 'Add\nmoney', icon: ArrowDownLeft, onPress: () => navigation.navigate(user ? 'Deposit' : 'Auth') },
+            { label: 'Withdraw\nfunds', icon: ArrowUpRight, onPress: () => navigation.navigate(user ? 'Withdraw' : 'Auth') },
+            { label: 'Play\nmarket', icon: Dice2, onPress: handleQuickPlayFirst },
+            { label: 'Panel\ncharts', icon: LineChart, onPress: () => navigation.navigate('ChartsTab') },
+            { label: 'My\nactivity', icon: ReceiptText, onPress: () => navigation.navigate('BidsTab') },
             { label: 'Bank &\nUPI', icon: Building2, onPress: () => navigation.navigate(user ? 'BankDetails' : 'Auth') },
+            { label: 'Game\nrates', icon: Trophy, onPress: () => navigation.navigate('WinRates') },
+            { label: 'MPIN &\nsecurity', icon: ShieldCheck, onPress: () => navigation.navigate(user ? 'ChangeMpin' : 'Auth') },
           ].map((item) => {
             const Icon = item.icon;
             return (
               <Pressable
                 key={item.label}
                 onPress={item.onPress}
-                style={({ pressed }) => [styles.quickCol, { opacity: pressed ? 0.78 : 1 }]}
+                style={({ pressed }) => [styles.quickCell, { opacity: pressed ? 0.72 : 1 }]}
               >
-                <View style={[styles.quickCircle, { backgroundColor: colors.primarySoft }]}>
-                  <Icon color={colors.onPrimarySoft} size={22} />
+                <View style={[styles.quickCircle, { backgroundColor: colors.cardElevated }]}>
+                  <Icon color={colors.accentBlue} size={23} />
                 </View>
                 <Text style={[styles.quickLabel, { color: colors.inkPrimary }]} numberOfLines={2}>
                   {item.label}
@@ -184,23 +224,27 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           })}
         </View>
 
-        {/* GPay Wallet ID Pill Bar */}
+        {/* GPay Centered Dashed UPI / Account ID Pill */}
         <Pressable
-          onPress={() => navigation.navigate(user ? 'WalletTab' : 'Auth')}
-          style={[styles.upiStatusBar, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}
+          onPress={handleCopyAccountId}
+          style={[styles.upiChip, { backgroundColor: colors.card, borderColor: colors.border }]}
         >
-          <Text style={[styles.upiStatusTxt, { color: colors.inkBody }]}>
-            {user ? `Account: +91 ${user.mobile} · Passbook & Bank` : 'Verify phone to unlock wallet & UPI payouts'}
+          <Text style={[styles.upiChipTxt, { color: colors.inkBody }]}>
+            {user
+              ? copiedId
+                ? `Account ID copied · +91 ${user.mobile}`
+                : `Wallet ID: +91 ${user.mobile}${user.referralCode ? ` · ${user.referralCode}` : ''}`
+              : 'Sign in to activate Wallet & UPI ID'}
           </Text>
-          <ChevronRight color={colors.accentBlue} size={18} />
+          <Copy color={colors.accentBlue} size={15} />
         </Pressable>
 
-        {/* GPay People-Style 4-Column Live Market Avatar Grid */}
-        {liveGridMarkets.length > 0 && (
+        {/* GPay People-Style 7+More Circular Open Markets Grid */}
+        {runningMarkets.length > 0 && (
           <View style={styles.sectionWrap}>
             <Text style={[styles.sectionTitle, { color: colors.inkPrimary }]}>Open Markets</Text>
             <View style={styles.avatarGrid}>
-              {liveGridMarkets.map((m, idx) => {
+              {visibleGrid.map((m, idx) => {
                 const tone = AVATAR_TONES[idx % AVATAR_TONES.length];
                 const words = m.market_name.trim().split(/\s+/);
                 const initials =
@@ -211,7 +255,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                   <Pressable key={m.market_id} onPress={() => openMarket(m)} style={styles.avatarGridItem}>
                     <View style={[styles.marketAvatar, { backgroundColor: tone.bg }]}>
                       <Text style={[styles.marketAvatarChar, { color: tone.fg }]}>{initials}</Text>
-                      <View style={[styles.liveDot, { backgroundColor: colors.success, borderColor: colors.canvas }]} />
+                      <View style={[styles.liveDot, { backgroundColor: colors.gpayGreen, borderColor: colors.canvas }]} />
                     </View>
                     <Text style={[styles.avatarLbl, { color: colors.inkBody }]} numberOfLines={1}>
                       {words[0]}
@@ -219,11 +263,51 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                   </Pressable>
                 );
               })}
+
+              {runningMarkets.length > 7 && (
+                <Pressable onPress={() => setShowAllOpenGrid((v) => !v)} style={styles.avatarGridItem}>
+                  <View style={[styles.marketAvatar, { backgroundColor: colors.cardElevated, borderWidth: 1, borderColor: colors.border }]}>
+                    <ChevronRight
+                      color={colors.accentBlue}
+                      size={22}
+                      style={{ transform: [{ rotate: showAllOpenGrid ? '270deg' : '90deg' }] }}
+                    />
+                  </View>
+                  <Text style={[styles.avatarLbl, { color: colors.inkBody }]} numberOfLines={1}>
+                    {showAllOpenGrid ? 'Less' : 'More'}
+                  </Text>
+                </Pressable>
+              )}
             </View>
           </View>
         )}
 
-        {/* All Markets Filter Toolbar */}
+        {/* GPay Highlights / Accents Row (4 Google Colors) */}
+        <View style={styles.sectionWrap}>
+          <Text style={[styles.sectionTitle, { color: colors.inkPrimary }]}>Explore &amp; Rewards</Text>
+          <View style={styles.highlightsRow}>
+            {[
+              { title: 'Win Rates', accent: colors.gpayYellow, icon: Trophy, onPress: () => navigation.navigate('WinRates') },
+              { title: 'Live Results', accent: colors.gpayBlue, icon: LineChart, onPress: () => navigation.navigate('ChartsTab') },
+              { title: 'Alerts', accent: colors.gpayGreen, icon: Bell, onPress: () => navigation.navigate('Notifications') },
+              { title: 'Top Pick', accent: colors.gpayRed, icon: Crown, onPress: handleQuickPlayFirst },
+            ].map((h) => {
+              const Icon = h.icon;
+              return (
+                <Pressable key={h.title} onPress={h.onPress} style={styles.highlightItem}>
+                  <View style={[styles.highlightIcon, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
+                    <Icon color={h.accent} size={22} />
+                  </View>
+                  <Text style={[styles.highlightLbl, { color: colors.inkBody }]} numberOfLines={1}>
+                    {h.title}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* All Markets Filter Header */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.inkPrimary }]}>All Markets</Text>
           <View style={styles.catPills}>
@@ -264,20 +348,20 @@ export function HomeScreen({ navigation }: { navigation: any }) {
         <Card style={{ padding: 0, overflow: 'hidden' }}>
           {[
             {
+              title: 'See transaction history',
+              sub: 'Conversational deposit & withdrawal feed',
+              icon: ReceiptText,
+              onPress: () => navigation.navigate('WalletTab'),
+            },
+            {
               title: 'Check game win rates',
-              sub: 'Official payouts from 10 ka 95 up to Full Sangam',
+              sub: 'Official multipliers from 10 ka 95 up to Full Sangam',
               icon: Trophy,
               onPress: () => navigation.navigate('WinRates'),
             },
             {
-              title: 'Panel & Jodi charts',
-              sub: 'Fast paginated weekly history by market',
-              icon: LineChart,
-              onPress: () => navigation.navigate('ChartsTab'),
-            },
-            {
-              title: 'Bank accounts & UPI',
-              sub: 'Manage instant withdrawal destinations',
+              title: 'Check bank & UPI destinations',
+              sub: 'Manage encrypted payout accounts',
               icon: Building2,
               onPress: () => navigation.navigate(user ? 'BankDetails' : 'Auth'),
             },
@@ -379,12 +463,12 @@ export function HomeScreen({ navigation }: { navigation: any }) {
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       {/* GPay Pill Search Header */}
       <View style={[styles.topBar, { backgroundColor: colors.canvas }]}>
-        <View style={[styles.searchCapsule, { backgroundColor: colors.cardElevated }]}>
+        <View style={[styles.searchCapsule, { backgroundColor: colors.card }]}>
           <Search color={colors.inkMuted} size={18} />
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Search markets or results"
+            placeholder="Search markets and games"
             placeholderTextColor={colors.inkMuted}
             style={[styles.searchInput, { color: colors.inkPrimary }]}
           />
@@ -408,7 +492,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           accessibilityLabel={user ? 'Open profile' : 'Sign in'}
           style={[styles.avatarTrigger, { backgroundColor: colors.primarySoft }]}
         >
-          <Text style={{ color: colors.onPrimarySoft, fontWeight: '800', fontSize: 14 }}>
+          <Text style={{ color: colors.onPrimarySoft, fontWeight: '800', fontSize: 13 }}>
             {user ? user.fullName.trim().slice(0, 1).toUpperCase() || 'M' : 'MK'}
           </Text>
         </Pressable>
@@ -447,24 +531,26 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   searchInput: { flex: 1, fontSize: 14, height: '100%' },
-  circleBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  avatarTrigger: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  circleBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  avatarTrigger: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },
-  listHeaderWrap: { gap: 18, marginBottom: 14 },
-  noticeBanner: { padding: 14, borderRadius: 18 },
+  listHeaderWrap: { gap: 20, marginBottom: 14 },
+  noticeBanner: { padding: 14, borderRadius: 16 },
   gpayBanner: {
-    borderRadius: 28,
+    borderRadius: 24,
     borderWidth: 1,
     padding: 20,
     gap: 16,
   },
   walletTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   guestRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  guestEmblem: { width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center' },
-  brandChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  brandChipTxt: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  guestEmblem: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
+  brandChip: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  fourDots: { flexDirection: 'row', gap: 3, alignItems: 'center' },
+  dotBrand: { width: 6, height: 6, borderRadius: 3 },
+  brandChipTxt: { fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
   balLabel: { fontSize: 13, fontWeight: '500' },
-  balValue: { fontSize: 34, fontWeight: '800', fontVariant: ['tabular-nums'], marginTop: 2 },
+  balValue: { fontSize: 36, fontWeight: '700', fontVariant: ['tabular-nums'], marginTop: 2 },
   balActions: { flexDirection: 'row', gap: 10 },
   heroPillBtn: {
     flex: 1,
@@ -476,32 +562,37 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   heroPillTxt: { fontSize: 14, fontWeight: '700' },
-  spotlightTitle: { fontSize: 23, fontWeight: '800', lineHeight: 28 },
+  spotlightTitle: { fontSize: 22, fontWeight: '700', lineHeight: 28 },
   spotlightSub: { fontSize: 13 },
   spotlightCta: {
     marginTop: 8,
     alignSelf: 'flex-start',
     paddingHorizontal: 20,
-    minHeight: 46,
+    minHeight: 48,
     borderRadius: 9999,
     justifyContent: 'center',
   },
-  spotlightCtaTxt: { fontSize: 13, fontWeight: '800' },
-  quickStrip: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 2 },
-  quickCol: { alignItems: 'center', gap: 8, width: 76 },
-  quickCircle: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
-  quickLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center', lineHeight: 16 },
-  upiStatusBar: {
-    minHeight: 48,
+  spotlightCtaTxt: { fontSize: 14, fontWeight: '700' },
+  quickGrid8: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 16,
+  },
+  quickCell: { width: '25%', alignItems: 'center', gap: 6 },
+  quickCircle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  quickLabel: { fontSize: 11, fontWeight: '600', textAlign: 'center', lineHeight: 14, paddingHorizontal: 2 },
+  upiChip: {
+    alignSelf: 'center',
+    minHeight: 40,
     borderRadius: 9999,
     borderWidth: 1,
+    borderStyle: 'dashed',
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 8,
   },
-  upiStatusTxt: { fontSize: 12, fontWeight: '600', flex: 1 },
+  upiChipTxt: { fontSize: 12, fontWeight: '600' },
   sectionWrap: { gap: 12 },
   avatarGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
   avatarGridItem: { width: '25%', alignItems: 'center', gap: 6 },
@@ -516,8 +607,19 @@ const styles = StyleSheet.create({
   marketAvatarChar: { fontSize: 17, fontWeight: '800' },
   liveDot: { position: 'absolute', right: 1, bottom: 1, width: 13, height: 13, borderRadius: 6.5, borderWidth: 2 },
   avatarLbl: { fontSize: 12, fontWeight: '600', textAlign: 'center', paddingHorizontal: 4 },
+  highlightsRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  highlightItem: { flex: 1, alignItems: 'center', gap: 8 },
+  highlightIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  highlightLbl: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sectionTitle: { fontSize: 19, fontWeight: '800' },
+  sectionTitle: { fontSize: 20, fontWeight: '700' },
   catPills: { flexDirection: 'row', gap: 6 },
   catPill: { minHeight: 36, paddingHorizontal: 14, borderRadius: 9999, borderWidth: 1, justifyContent: 'center' },
   marketCard: { gap: 14 },
@@ -557,7 +659,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   playBtnTxt: { fontSize: 14, fontWeight: '800' },
-  footerTools: { marginTop: 20, gap: 12 },
+  footerTools: { marginTop: 22, gap: 12 },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',

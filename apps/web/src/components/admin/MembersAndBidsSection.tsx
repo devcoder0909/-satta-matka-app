@@ -174,7 +174,7 @@ export function MembersSection() {
                     id="adj-type"
                     value={adjForm.type}
                     onChange={(e) => setAdjForm({ ...adjForm, type: e.target.value as 'CREDIT' | 'DEBIT' })}
-                    className="flex h-11 w-full rounded-2xl border border-input bg-[#282A2F] px-3.5 text-sm text-foreground"
+                    className="flex h-11 w-full rounded-2xl border border-[#444746] bg-[#282A2C] px-3.5 text-sm text-foreground"
                   >
                     <option value="CREDIT">Credit (+)</option>
                     <option value="DEBIT">Debit (-)</option>

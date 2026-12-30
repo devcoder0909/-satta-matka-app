@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { Crown, Delete, Fingerprint, LogOut } from 'lucide-react-native';
+import { Check, Crown, Delete, Fingerprint, LogOut } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -64,34 +64,47 @@ export function QuickUnlockScreen() {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
-      <View style={styles.top}>
-        <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>
-          <Crown color={colors.onPrimarySoft} size={28} />
+      <View style={[styles.topStrip, { borderBottomColor: colors.borderSubtle }]}>
+        <View style={styles.brandRow}>
+          <Crown color={colors.accentBlue} size={18} />
+          <Text style={[styles.brandTxt, { color: colors.inkPrimary }]}>MATKA KING</Text>
         </View>
-        <Text style={[styles.title, { color: colors.inkPrimary }]}>{user?.fullName || 'Enter App PIN'}</Text>
-        <Text style={[styles.sub, { color: colors.inkMuted }]}>+91 {user?.mobile} · Enter 4-digit MPIN</Text>
+        <Text style={{ fontSize: 12, fontWeight: '600', color: colors.inkMuted }}>
+          +91 {user?.mobile}
+        </Text>
+      </View>
 
+      <View style={styles.top}>
+        <Text style={[styles.title, { color: colors.inkPrimary }]}>ENTER 4-DIGIT MPIN</Text>
+        <Text style={[styles.sub, { color: colors.inkMuted }]}>{user?.fullName || 'Secured Account'}</Text>
+
+        {/* GPay Underscore / Dot PIN Slots */}
         <View style={styles.dotsRow}>
           {[0, 1, 2, 3].map((idx) => {
             const filled = idx < pin.length;
             return (
-              <View
-                key={idx}
-                style={[
-                  styles.dot,
-                  {
-                    borderColor: filled ? colors.accentBlue : colors.border,
-                    backgroundColor: filled ? colors.accentBlue : colors.card,
-                  },
-                ]}
-              />
+              <View key={idx} style={styles.pinSlot}>
+                <View
+                  style={[
+                    styles.dot,
+                    {
+                      backgroundColor: filled ? colors.accentBlue : 'transparent',
+                    },
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.underscore,
+                    { backgroundColor: filled ? colors.accentBlue : colors.border },
+                  ]}
+                />
+              </View>
             );
           })}
         </View>
         {error && <Text style={[styles.err, { color: colors.danger }]}>{error}</Text>}
       </View>
 
-      {/* Google Pay Elevated Dialpad Sheet */}
       <View style={[styles.padSheet, { backgroundColor: colors.card, borderTopColor: colors.borderSubtle }]}>
         <View style={styles.keypad}>
           {[
@@ -135,16 +148,29 @@ export function QuickUnlockScreen() {
             >
               <Text style={[styles.keyTxt, { color: colors.inkPrimary }]}>0</Text>
             </Pressable>
-            <Pressable
-              onPress={pressBack}
-              accessibilityLabel="Delete digit"
-              style={({ pressed }) => [
-                styles.keyBtn,
-                { backgroundColor: pressed ? colors.cardElevated : 'transparent' },
-              ]}
-            >
-              <Delete color={colors.inkBody} size={24} />
-            </Pressable>
+            {pin.length === 4 ? (
+              <Pressable
+                onPress={() => submitPin(pin)}
+                accessibilityLabel="Submit MPIN"
+                style={({ pressed }) => [
+                  styles.keyBtn,
+                  { backgroundColor: colors.vividBlue, opacity: pressed ? 0.85 : 1 },
+                ]}
+              >
+                <Check color="#FFFFFF" size={24} strokeWidth={3} />
+              </Pressable>
+            ) : (
+              <Pressable
+                onPress={pressBack}
+                accessibilityLabel="Delete digit"
+                style={({ pressed }) => [
+                  styles.keyBtn,
+                  { backgroundColor: pressed ? colors.cardElevated : 'transparent' },
+                ]}
+              >
+                <Delete color={colors.inkBody} size={24} />
+              </Pressable>
+            )}
           </View>
         </View>
 
@@ -159,18 +185,29 @@ export function QuickUnlockScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, justifyContent: 'space-between' },
-  top: { alignItems: 'center', marginTop: 40, paddingHorizontal: 24, gap: 8 },
-  badge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  title: { fontSize: 22, fontWeight: '700' },
+  topStrip: {
+    height: 54,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandTxt: { fontSize: 13, fontWeight: '800', letterSpacing: 0.6 },
+  top: { alignItems: 'center', paddingHorizontal: 24, gap: 6 },
+  title: { fontSize: 16, fontWeight: '700', letterSpacing: 1 },
   sub: { fontSize: 13 },
-  dotsRow: { flexDirection: 'row', gap: 22, marginTop: 26 },
-  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2 },
-  err: { fontSize: 13, fontWeight: '700', marginTop: 10 },
+  dotsRow: { flexDirection: 'row', gap: 22, marginTop: 28 },
+  pinSlot: { width: 32, alignItems: 'center', gap: 10 },
+  dot: { width: 14, height: 14, borderRadius: 7 },
+  underscore: { width: 30, height: 2, borderRadius: 1 },
+  err: { fontSize: 13, fontWeight: '700', marginTop: 12 },
   padSheet: {
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderTopWidth: 1,
-    paddingTop: 20,
+    paddingTop: 18,
     paddingBottom: 14,
     paddingHorizontal: 20,
     gap: 10,
@@ -179,12 +216,12 @@ const styles = StyleSheet.create({
   keyRow: { flexDirection: 'row', gap: 16, justifyContent: 'space-between' },
   keyBtn: {
     flex: 1,
-    height: 62,
-    borderRadius: 31,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  keyTxt: { fontSize: 26, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  keyTxt: { fontSize: 25, fontWeight: '400', fontVariant: ['tabular-nums'] },
   switchBtn: {
     minHeight: 48,
     flexDirection: 'row',

@@ -16,7 +16,9 @@ import * as ImagePicker from 'expo-image-picker';
 import {
   ArrowLeft,
   ArrowRight,
-  CheckCircle2,
+  BadgeCheck,
+  Building2,
+  Check,
   ChevronDown,
   ChevronUp,
   Delete,
@@ -45,6 +47,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
   const { user, accessToken } = useAuth();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [amount, setAmount] = useState('500');
+  const [note, setNote] = useState('');
   const [paymentInfo, setPaymentInfo] = useState<WalletPaymentInfo | null>(null);
   const [showQr, setShowQr] = useState(false);
   const [timerSec, setTimerSec] = useState(600);
@@ -87,7 +90,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
     }
     const base = `upi://pay?pa=${encodeURIComponent(paymentInfo.upiId)}&pn=${encodeURIComponent(
       paymentInfo.payeeName || 'Matka King'
-    )}&am=${encodeURIComponent(amount)}&cu=INR`;
+    )}&am=${encodeURIComponent(amount)}&cu=INR${note.trim() ? `&tn=${encodeURIComponent(note.trim())}` : ''}`;
     const url = app === 'phonepe' ? base.replace('upi://', 'phonepe://') : app === 'gpay' ? base.replace('upi://', 'tez://upi/') : base;
     Linking.openURL(url).catch(() => Linking.openURL(base).catch(() => Alert.alert('No UPI App', 'Scan the QR code below instead.')));
   }
@@ -145,6 +148,61 @@ export function DepositScreen({ navigation }: { navigation: any }) {
   const ss = String(timerSec % 60).padStart(2, '0');
   const minDep = Number(paymentInfo?.minDeposit || 100);
 
+  if (step === 4 && receipt) {
+    return (
+      <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
+        <View style={styles.successScreen}>
+          <View style={styles.successCenter}>
+            <View style={[styles.gpayCheckCircle, { backgroundColor: colors.vividBlue }]}>
+              <Check color="#FFFFFF" size={42} strokeWidth={3} />
+            </View>
+            <Text style={[styles.successAmount, { color: colors.inkPrimary }]}>₹{receipt.amount}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: colors.inkPrimary }}>
+                Submitted to {paymentInfo?.payeeName || 'Matka King'}
+              </Text>
+              <BadgeCheck color={colors.gpayBlue} size={18} />
+            </View>
+            <Text style={{ fontSize: 13, color: colors.inkMuted }}>
+              {paymentInfo?.upiId || 'Merchant UPI Desk'}
+            </Text>
+
+            <View style={[styles.receiptMetaCard, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
+              <View style={styles.rowBetween}>
+                <Text style={{ fontSize: 12, color: colors.inkMuted }}>Request ID</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.inkPrimary, fontVariant: ['tabular-nums'] }}>
+                  {receipt.reqCode}
+                </Text>
+              </View>
+              <View style={styles.rowBetween}>
+                <Text style={{ fontSize: 12, color: colors.inkMuted }}>UPI Reference (UTR)</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accentBlue, fontVariant: ['tabular-nums'] }}>
+                  {receipt.utr}
+                </Text>
+              </View>
+              <View style={styles.rowBetween}>
+                <Text style={{ fontSize: 12, color: colors.inkMuted }}>Status</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.warning }}>Queued for Verification</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.successFooter}>
+            {receipt.whatsappUrl && (
+              <AppButton
+                title="Share receipt on WhatsApp"
+                variant="outline"
+                icon={<MessageCircle color={colors.inkPrimary} size={18} />}
+                onPress={() => Linking.openURL(receipt.whatsappUrl!)}
+              />
+            )}
+            <AppButton title="Done" onPress={() => navigation.popToTop()} />
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <View style={[styles.header, { backgroundColor: colors.canvas }]}>
@@ -156,7 +214,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
           <ArrowLeft color={colors.inkPrimary} size={22} />
         </Pressable>
         <Text style={[styles.headerTitle, { color: colors.inkPrimary }]}>
-          {step === 1 ? 'Add Money' : step === 2 ? 'Choose UPI App' : step === 3 ? 'Verify UTR' : 'Receipt'}
+          {step === 1 ? 'Paying Matka King' : step === 2 ? 'Choose UPI app' : 'Verify payment'}
         </Text>
         <View style={[styles.balPill, { backgroundColor: colors.cardElevated }]}>
           <Text style={{ fontWeight: '700', fontSize: 12, color: colors.accentBlue, fontVariant: ['tabular-nums'] }}>
@@ -168,14 +226,29 @@ export function DepositScreen({ navigation }: { navigation: any }) {
       {step === 1 ? (
         <View style={styles.payLayout}>
           <View style={styles.heroAmtBox}>
-            <View style={[styles.payeePill, { backgroundColor: colors.card }]}>
-              <ShieldCheck color={colors.success} size={15} />
-              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.inkPrimary }}>
-                Paying {paymentInfo?.payeeName || 'Matka King'}
-              </Text>
+            <View style={[styles.recipientAvatar, { backgroundColor: colors.primarySoft }]}>
+              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.onPrimarySoft }}>MK</Text>
             </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.inkPrimary }}>
+                {paymentInfo?.payeeName || 'Matka King Desk'}
+              </Text>
+              <BadgeCheck color={colors.gpayBlue} size={17} />
+            </View>
+            <Text style={{ fontSize: 12, color: colors.inkMuted }}>
+              {paymentInfo?.upiId || 'Configured in Admin Settings'}
+            </Text>
+
             <Text style={[styles.heroAmount, { color: colors.inkPrimary }]}>₹{amount}</Text>
-            <Text style={{ fontSize: 12, color: colors.inkMuted }}>Wallet top-up · Minimum ₹{minDep}</Text>
+
+            <TextInput
+              value={note}
+              onChangeText={setNote}
+              placeholder="Add a note"
+              placeholderTextColor={colors.inkMuted}
+              maxLength={32}
+              style={[styles.notePill, { backgroundColor: colors.card, borderColor: colors.borderSubtle, color: colors.inkPrimary }]}
+            />
 
             <View style={styles.chipsRow}>
               {['100', '500', '1000', '5000'].map((val) => (
@@ -197,7 +270,15 @@ export function DepositScreen({ navigation }: { navigation: any }) {
             </View>
           </View>
 
+          {/* Bottom Anchored Payment Method & Keypad Sheet */}
           <View style={[styles.padSheet, { backgroundColor: colors.card, borderTopColor: colors.borderSubtle }]}>
+            <View style={[styles.methodSummaryBar, { backgroundColor: colors.cardElevated }]}>
+              <Building2 color={colors.accentBlue} size={18} />
+              <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.inkPrimary }}>
+                UPI Instant Transfer · Min ₹{minDep}
+              </Text>
+            </View>
+
             <View style={styles.keypad}>
               {[
                 ['1', '2', '3'],
@@ -227,7 +308,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
             </View>
 
             <AppButton
-              title={`Continue · ₹${amount}`}
+              title={`Pay ₹${amount}`}
               icon={<ArrowRight color={colors.onPrimary} size={18} />}
               disabled={Number(amount) < minDep}
               onPress={() => {
@@ -268,15 +349,15 @@ export function DepositScreen({ navigation }: { navigation: any }) {
                     onPress={() => openUpiIntent('gpay')}
                     style={[styles.upiBtn, { backgroundColor: colors.cardElevated }]}
                   >
-                    <Smartphone color={colors.accentBlue} size={20} />
-                    <Text style={{ fontWeight: '800', color: colors.inkPrimary }}>Google Pay</Text>
+                    <Smartphone color={colors.gpayBlue} size={20} />
+                    <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>Google Pay</Text>
                   </Pressable>
                   <Pressable
                     onPress={() => openUpiIntent('phonepe')}
                     style={[styles.upiBtn, { backgroundColor: colors.cardElevated }]}
                   >
                     <Smartphone color="#C084FC" size={20} />
-                    <Text style={{ fontWeight: '800', color: colors.inkPrimary }}>PhonePe</Text>
+                    <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>PhonePe</Text>
                   </Pressable>
                 </View>
               )}
@@ -345,28 +426,6 @@ export function DepositScreen({ navigation }: { navigation: any }) {
               <AppButton title="Submit for Verification" variant="success" loading={submitting} onPress={handleSubmit} />
             </Card>
           )}
-
-          {step === 4 && receipt && (
-            <Card style={{ alignItems: 'center', gap: 16, paddingVertical: 28 }}>
-              <View style={[styles.doneCircle, { backgroundColor: colors.successSoft }]}>
-                <CheckCircle2 color={colors.success} size={42} />
-              </View>
-              <Text style={{ fontSize: 22, fontWeight: '800', color: colors.inkPrimary }}>Deposit Submitted</Text>
-              <Text style={{ fontSize: 13, color: colors.inkMuted, textAlign: 'center', lineHeight: 20 }}>
-                Request {receipt.reqCode} for ₹{receipt.amount} (UTR: {receipt.utr}) is queued for admin approval.
-              </Text>
-              {receipt.whatsappUrl && (
-                <AppButton
-                  title="Notify Admin on WhatsApp"
-                  variant="success"
-                  icon={<MessageCircle color={colors.onSuccess} size={18} />}
-                  onPress={() => Linking.openURL(receipt.whatsappUrl!)}
-                  style={{ width: '100%' }}
-                />
-              )}
-              <AppButton title="Back to Home" variant="tonal" onPress={() => navigation.popToTop()} style={{ width: '100%' }} />
-            </Card>
-          )}
         </ScrollView>
       )}
     </SafeAreaView>
@@ -375,34 +434,51 @@ export function DepositScreen({ navigation }: { navigation: any }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  header: { height: 60, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { height: 58, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   backBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontSize: 18, fontWeight: '800' },
+  headerTitle: { fontSize: 17, fontWeight: '700' },
   balPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 9999 },
   payLayout: { flex: 1, justifyContent: 'space-between' },
-  heroAmtBox: { alignItems: 'center', justifyContent: 'center', flex: 1, paddingHorizontal: 20, gap: 10 },
-  payeePill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 9999 },
-  heroAmount: { fontSize: 52, fontWeight: '800', fontVariant: ['tabular-nums'], marginTop: 4 },
-  chipsRow: { flexDirection: 'row', gap: 8, width: '100%', maxWidth: 340, marginTop: 6 },
-  chip: { flex: 1, minHeight: 42, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' },
-  padSheet: {
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    borderTopWidth: 1,
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 16,
-    gap: 14,
+  heroAmtBox: { alignItems: 'center', justifyContent: 'center', flex: 1, paddingHorizontal: 20, gap: 6 },
+  recipientAvatar: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  heroAmount: { fontSize: 48, fontWeight: '400', fontVariant: ['tabular-nums'], marginTop: 4 },
+  notePill: {
+    minWidth: 148,
+    height: 38,
+    borderRadius: 9999,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    textAlign: 'center',
+    fontSize: 13,
   },
-  keypad: { gap: 6, maxWidth: 320, width: '100%', alignSelf: 'center' },
+  chipsRow: { flexDirection: 'row', gap: 8, width: '100%', maxWidth: 340, marginTop: 6 },
+  chip: { flex: 1, minHeight: 38, borderRadius: 9999, alignItems: 'center', justifyContent: 'center' },
+  padSheet: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 14,
+    gap: 10,
+  },
+  methodSummaryBar: {
+    height: 44,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  keypad: { gap: 4, maxWidth: 320, width: '100%', alignSelf: 'center' },
   keyRow: { flexDirection: 'row', gap: 14, justifyContent: 'space-between' },
-  keyBtn: { flex: 1, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
-  keyTxt: { fontSize: 22, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  keyBtn: { flex: 1, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  keyTxt: { fontSize: 22, fontWeight: '500', fontVariant: ['tabular-nums'] },
   body: { padding: 16, gap: 16 },
   eyebrow: { fontSize: 10, fontWeight: '700', letterSpacing: 1.3 },
   paySummaryCard: { gap: 14 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  summaryAmount: { fontSize: 30, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  summaryAmount: { fontSize: 28, fontWeight: '700', fontVariant: ['tabular-nums'] },
   timerTxt: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
   secureStrip: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14 },
   upiGrid: { flexDirection: 'row', gap: 10 },
@@ -412,5 +488,10 @@ const styles = StyleSheet.create({
   qrImg: { width: 184, height: 184 },
   utrInput: { height: 52, borderWidth: 1, borderRadius: 16, paddingHorizontal: 16, fontSize: 16, fontWeight: '700', letterSpacing: 1 },
   uploadBox: { minHeight: 90, borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12 },
-  doneCircle: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' },
+  successScreen: { flex: 1, justifyContent: 'space-between', padding: 24 },
+  successCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  gpayCheckCircle: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  successAmount: { fontSize: 48, fontWeight: '400', fontVariant: ['tabular-nums'] },
+  receiptMetaCard: { width: '100%', borderRadius: 20, borderWidth: 1, padding: 16, gap: 10, marginTop: 14 },
+  successFooter: { gap: 10 },
 });

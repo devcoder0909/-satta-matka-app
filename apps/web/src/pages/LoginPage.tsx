@@ -36,14 +36,14 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#131314] px-4 py-10">
-      <Card className="w-full max-w-md border-[#2C2F36] bg-[#1E1F22] text-[#E3E3E3] shadow-2xl">
+      <Card className="w-full max-w-md border-[#444746]/70 bg-[#1E1F20] text-[#E3E3E3] shadow-2xl">
         <CardHeader className="space-y-3 text-center pb-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#004A77] text-[#C2E7FF] ring-1 ring-[#8AB4F8]/25">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0842A0] text-[#D3E3FD] ring-1 ring-[#A8C7FA]/25">
             <Crown className="h-7 w-7" aria-hidden="true" />
           </div>
           <div>
             <CardTitle className="font-display text-2xl font-extrabold tracking-tight text-[#E3E3E3]">
-              MATKA <span className="text-[#8AB4F8]">KING</span>
+              MATKA <span className="text-[#A8C7FA]">KING</span>
             </CardTitle>
             <CardDescription className="text-[#9AA0A6] mt-1">
               Dark Fintech Operations &amp; Market Console
@@ -73,7 +73,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   onChange={(e) => setUsername(e.target.value)}
                   autoComplete="username"
                   required
-                  className="bg-[#282A2F] border-[#3C4043] pl-10 text-[#E3E3E3] placeholder:text-[#8E918F]"
+                  className="bg-[#282A2C] border-[#444746] pl-10 text-[#E3E3E3] placeholder:text-[#9AA0A6]"
                 />
               </div>
             </div>
@@ -92,7 +92,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   autoComplete="current-password"
                   placeholder="Enter admin password"
                   required
-                  className="bg-[#282A2F] border-[#3C4043] pl-10 pr-11 text-[#E3E3E3] placeholder:text-[#8E918F]"
+                  className="bg-[#282A2C] border-[#444746] pl-10 pr-11 text-[#E3E3E3] placeholder:text-[#9AA0A6]"
                 />
                 <button
                   type="button"
@@ -110,9 +110,9 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
               {loading ? 'Signing in...' : 'Sign in to Console'}
             </Button>
 
-            <p className="text-center text-xs text-[#9AA0A6] pt-1">
-              Default local demo credentials: <code className="text-[#C2E7FF]">admin</code> /{' '}
-              <code className="text-[#C2E7FF]">MatkaAdmin@2026</code>
+            <p className="text-center text-xs text-[#C4C7C5] pt-1">
+              Default local demo credentials: <code className="text-[#D3E3FD]">admin</code> /{' '}
+              <code className="text-[#D3E3FD]">MatkaAdmin@2026</code>
             </p>
           </form>
         </CardContent>

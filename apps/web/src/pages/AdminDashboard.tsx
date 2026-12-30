@@ -94,14 +94,14 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
   return (
     <>
       <Sidebar>
-        <div className="flex h-16 items-center gap-3 border-b border-[#26282D] px-4">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#004A77] text-[#C2E7FF]">
+        <div className="flex h-16 items-center gap-3 border-b border-[#444746]/60 px-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0842A0] text-[#D3E3FD]">
             <Crown className="h-5 w-5" aria-hidden="true" />
           </div>
           {open && (
             <div className="min-w-0">
               <div className="font-display text-sm font-extrabold tracking-tight text-[#E3E3E3]">
-                MATKA <span className="text-[#8AB4F8]">KING</span>
+                MATKA <span className="text-[#A8C7FA]">KING</span>
               </div>
               <div className="text-[10px] font-semibold tracking-wider text-[#8E918F]">SAAS CONSOLE</div>
             </div>
@@ -121,8 +121,8 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                 }}
                 className={`flex w-full items-center justify-between rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#004A77] text-[#C2E7FF] font-semibold'
-                    : 'text-[#C4C7C5] hover:bg-[#1E1F22] hover:text-[#E3E3E3]'
+                    ? 'bg-[#0842A0] text-[#D3E3FD] font-semibold'
+                    : 'text-[#C4C7C5] hover:bg-[#1E1F20] hover:text-[#E3E3E3]'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
@@ -130,7 +130,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                   {open && <span className="truncate">{item.label}</span>}
                 </span>
                 {open && item.badge && item.badge > 0 ? (
-                  <span className="rounded-full bg-[#A8C7FA] text-[#062E6F] px-2 py-0.5 text-[11px] font-bold tabular-nums">
+                  <span className="rounded-full bg-[#A8C7FA] text-[#041E49] px-2 py-0.5 text-[11px] font-bold tabular-nums">
                     {item.badge}
                   </span>
                 ) : null}
@@ -138,7 +138,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
             );
           })}
         </SidebarContent>
-        <div className="border-t border-[#26282D] p-3">
+        <div className="border-t border-[#444746]/60 p-3">
           <button
             type="button"
             onClick={onLogout}
@@ -151,7 +151,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col bg-[#131314]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#26282D] bg-[#131314]/90 px-4 backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#444746]/60 bg-[#131314]/90 px-4 backdrop-blur lg:px-6">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
@@ -184,7 +184,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Refresh</span>
             </Button>
-            <span className="hidden md:inline-flex items-center rounded-full bg-[#282A2F] px-3 py-1 text-xs font-semibold text-[#C4C7C5]">
+            <span className="hidden md:inline-flex items-center rounded-full bg-[#282A2C] px-3 py-1 text-xs font-semibold text-[#C4C7C5]">
               {adminName}
             </span>
           </div>
@@ -200,7 +200,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                       <CardDescription>Total Members</CardDescription>
                       <CardTitle className="text-2xl tabular-nums mt-1">{metrics?.totalUsers ?? '—'}</CardTitle>
                     </div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#004A77] text-[#C2E7FF]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0842A0] text-[#D3E3FD]">
                       <Users className="h-5 w-5" aria-hidden="true" />
                     </div>
                   </CardHeader>
@@ -230,7 +230,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                         ₹{metrics?.todayBidsVolume ?? '0.00'}
                       </CardTitle>
                     </div>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#004A77] text-[#C2E7FF]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0842A0] text-[#D3E3FD]">
                       <Ticket className="h-5 w-5" aria-hidden="true" />
                     </div>
                   </CardHeader>
@@ -261,7 +261,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                 <button
                   type="button"
                   onClick={() => setTab('deposits')}
-                  className="group flex items-center justify-between rounded-3xl border border-[#2C2F36] bg-[#1E1F22] p-5 text-left transition-colors hover:bg-[#282A2F] cursor-pointer"
+                  className="group flex items-center justify-between rounded-3xl border border-[#444746]/70 bg-[#1E1F20] p-5 text-left transition-colors hover:bg-[#282A2C] cursor-pointer"
                 >
                   <div>
                     <div className="text-sm font-bold text-[#E3E3E3]">
@@ -271,7 +271,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                       Inspect UTR numbers &amp; payment proofs to credit player wallets.
                     </p>
                   </div>
-                  <div className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#004A77] text-[#C2E7FF]">
+                  <div className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0842A0] text-[#D3E3FD]">
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </button>
@@ -279,7 +279,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                 <button
                   type="button"
                   onClick={() => setTab('withdrawals')}
-                  className="group flex items-center justify-between rounded-3xl border border-[#2C2F36] bg-[#1E1F22] p-5 text-left transition-colors hover:bg-[#282A2F] cursor-pointer"
+                  className="group flex items-center justify-between rounded-3xl border border-[#444746]/70 bg-[#1E1F20] p-5 text-left transition-colors hover:bg-[#282A2C] cursor-pointer"
                 >
                   <div>
                     <div className="text-sm font-bold text-[#E3E3E3]">
@@ -297,7 +297,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                 <button
                   type="button"
                   onClick={() => setTab('markets')}
-                  className="group flex items-center justify-between rounded-3xl border border-[#2C2F36] bg-[#1E1F22] p-5 text-left transition-colors hover:bg-[#282A2F] cursor-pointer"
+                  className="group flex items-center justify-between rounded-3xl border border-[#444746]/70 bg-[#1E1F20] p-5 text-left transition-colors hover:bg-[#282A2C] cursor-pointer"
                 >
                   <div>
                     <div className="text-sm font-bold text-[#E3E3E3]">
@@ -307,7 +307,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
                       Check live bid liability across digits before settling results.
                     </p>
                   </div>
-                  <div className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#282A2F] text-[#A8C7FA]">
+                  <div className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#282A2C] text-[#A8C7FA]">
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </button>
