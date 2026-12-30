@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Bell, Save, ShieldCheck, Upload } from 'lucide-react';
+import { Bell, CheckCircle2, KeyRound, MessageSquare, Save, ShieldCheck, Smartphone, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,6 +18,36 @@ interface SettingsBundle {
   payment: { upiId: string; payeeName: string; whatsapp: string; directUpiEnabled: boolean; qrKey: string };
   availability: { paused: boolean; message: string };
 }
+
+const AUTH_PROVIDERS: Array<{
+  mode: SettingsBundle['authConfig']['mode'];
+  title: string;
+  subtitle: string;
+  pill: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    mode: 'demo',
+    title: 'Demo Auth (In-App)',
+    subtitle: 'Instant deterministic code for zero-cost testing & staging.',
+    pill: '$0 Free',
+    icon: ShieldCheck,
+  },
+  {
+    mode: 'msg91',
+    title: 'MSG91 SMS OTP',
+    subtitle: 'Transactional SMS delivery via MSG91 API secret.',
+    pill: 'Live SMS',
+    icon: MessageSquare,
+  },
+  {
+    mode: 'firebase',
+    title: 'Firebase Phone Auth',
+    subtitle: 'Google Identity phone verification provider.',
+    pill: 'Live OTP',
+    icon: Smartphone,
+  },
+];
 
 export function SettingsSection() {
   const [data, setData] = React.useState<SettingsBundle | null>(null);
@@ -79,10 +109,152 @@ export function SettingsSection() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {/* Authentication & Demo OTP Mode — Full-Width Featured Card */}
+      <Card className="lg:col-span-2">
+        <CardHeader className="p-4 sm:p-6 pb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0842A0] text-[#D3E3FD]">
+                <KeyRound className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <CardTitle className="text-base sm:text-lg leading-snug">
+                  Authentication &amp; Demo OTP Mode
+                </CardTitle>
+                <CardDescription className="text-xs sm:text-sm leading-relaxed">
+                  Run Demo Phone + MPIN verification now, or switch to live MSG91 / Firebase OTP anytime without app rebuilds.
+                </CardDescription>
+              </div>
+            </div>
+            <Badge
+              variant={data.authConfig.mode === 'demo' ? 'warning' : 'success'}
+              className="self-start sm:self-center shrink-0 px-3 py-1"
+            >
+              {data.authConfig.mode === 'demo' ? 'DEMO MODE ACTIVE' : `${data.authConfig.mode.toUpperCase()} LIVE`}
+            </Badge>
+          </div>
+        </CardHeader>
+
+        <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0 space-y-5">
+          {/* Provider Selector Cards */}
+          <div className="space-y-2">
+            <Label id="auth-provider-group-label" className="text-xs uppercase tracking-wider text-muted-foreground">
+              OTP Provider Mode
+            </Label>
+            <div
+              role="radiogroup"
+              aria-labelledby="auth-provider-group-label"
+              className="grid grid-cols-1 md:grid-cols-3 gap-3"
+            >
+              {AUTH_PROVIDERS.map((provider) => {
+                const Icon = provider.icon;
+                const active = data.authConfig.mode === provider.mode;
+                return (
+                  <button
+                    key={provider.mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() =>
+                      setData({
+                        ...data,
+                        authConfig: { ...data.authConfig, mode: provider.mode },
+                      })
+                    }
+                    className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      active
+                        ? 'border-[#A8C7FA] bg-[#0842A0]/45 shadow-sm'
+                        : 'border-[#444746]/70 bg-[#282A2C]/80 hover:bg-[#282A2C]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 w-full">
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                          active ? 'bg-[#0842A0] text-[#D3E3FD]' : 'bg-[#1E1F20] text-[#9AA0A6]'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          active ? 'bg-[#A8C7FA] text-[#041E49]' : 'bg-[#1E1F20] text-[#C4C7C5]'
+                        }`}
+                      >
+                        {active && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+                        {provider.pill}
+                      </span>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="text-sm font-bold text-[#E3E3E3]">{provider.title}</div>
+                      <p className="text-xs text-[#C4C7C5] leading-relaxed">{provider.subtitle}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Signup OTP Toggle + Demo Code Input */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/80 p-4 min-h-[78px]">
+              <div className="min-w-0 space-y-0.5">
+                <Label htmlFor="otp-signup-switch" className="text-sm font-semibold text-[#E3E3E3] cursor-pointer">
+                  Require OTP Step on Signup
+                </Label>
+                <p className="text-xs text-muted-foreground leading-snug">
+                  Prompts phone verification before creating a player account
+                </p>
+              </div>
+              <Switch
+                id="otp-signup-switch"
+                checked={data.authConfig.otpEnabled}
+                onCheckedChange={(checked) =>
+                  setData({ ...data, authConfig: { ...data.authConfig, otpEnabled: checked } })
+                }
+              />
+            </div>
+
+            <div className="flex flex-col justify-center gap-1.5 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/80 p-4 min-h-[78px]">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="demo-hint" className="text-sm font-semibold text-[#E3E3E3]">
+                  Demo OTP Code
+                </Label>
+                <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                  {data.authConfig.mode === 'demo' ? 'Auto-hint shown in app' : 'Fallback disabled in live mode'}
+                </span>
+              </div>
+              <Input
+                id="demo-hint"
+                maxLength={6}
+                inputMode="numeric"
+                value={data.authConfig.demoCodeHint}
+                onChange={(e) => setData({ ...data, authConfig: { ...data.authConfig, demoCodeHint: e.target.value } })}
+                className="h-10 bg-[#1E1F20] font-mono font-bold tracking-widest tabular-nums"
+              />
+            </div>
+          </div>
+
+          {/* Aligned Footer Bar */}
+          <div className="flex flex-col-reverse gap-3 border-t border-[#444746]/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Changes apply immediately across Android login, registration, and MPIN recovery flows.
+            </p>
+            <Button
+              onClick={() => saveSetting('auth_config', data.authConfig)}
+              disabled={savingKey === 'auth_config'}
+              className="w-full sm:w-auto shrink-0"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              {savingKey === 'auth_config' ? 'Saving...' : 'Save Auth Mode'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Application Branding & APK */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
+      <Card className="flex flex-col">
+        <CardHeader className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Application Branding &amp; APK Distribution</CardTitle>
             <Badge variant="default">BRAND</Badge>
           </div>
@@ -90,39 +262,45 @@ export function SettingsSection() {
             Configure application title, tagline, logo artwork, and Android APK distribution URL.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="brand-name">Brand Name</Label>
-              <Input
-                id="brand-name"
-                value={data.brand.brandName}
-                onChange={(e) => setData({ ...data, brand: { ...data.brand, brandName: e.target.value } })}
-              />
+        <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0 flex-1 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="brand-name">Brand Name</Label>
+                <Input
+                  id="brand-name"
+                  value={data.brand.brandName}
+                  onChange={(e) => setData({ ...data, brand: { ...data.brand, brandName: e.target.value } })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="brand-tagline">Tagline</Label>
+                <Input
+                  id="brand-tagline"
+                  value={data.brand.tagline}
+                  onChange={(e) => setData({ ...data, brand: { ...data.brand, tagline: e.target.value } })}
+                />
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="brand-tagline">Tagline</Label>
+              <Label htmlFor="brand-apk">Android APK Download URL</Label>
               <Input
-                id="brand-tagline"
-                value={data.brand.tagline}
-                onChange={(e) => setData({ ...data, brand: { ...data.brand, tagline: e.target.value } })}
+                id="brand-apk"
+                placeholder="https://expo.dev/artifacts/eas/...apk"
+                value={data.brand.apkUrl || ''}
+                onChange={(e) => setData({ ...data, brand: { ...data.brand, apkUrl: e.target.value } })}
               />
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="brand-apk">Android APK Download URL</Label>
-            <Input
-              id="brand-apk"
-              placeholder="https://expo.dev/artifacts/eas/...apk"
-              value={data.brand.apkUrl || ''}
-              onChange={(e) => setData({ ...data, brand: { ...data.brand, apkUrl: e.target.value } })}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button onClick={() => saveSetting('brand_config', data.brand)} disabled={savingKey === 'brand_config'}>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#444746]/40">
+            <Button
+              onClick={() => saveSetting('brand_config', data.brand)}
+              disabled={savingKey === 'brand_config'}
+              className="w-full sm:w-auto"
+            >
               <Save className="h-4 w-4" aria-hidden="true" /> Save Brand Config
             </Button>
-            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
+            <label className="inline-flex h-10 w-full sm:w-auto justify-center cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
               <Upload className="h-4 w-4" aria-hidden="true" /> Upload Brand Logo
               <input
                 type="file"
@@ -135,119 +313,63 @@ export function SettingsSection() {
         </CardContent>
       </Card>
 
-      {/* Auth & Demo Mode */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>Authentication &amp; Demo OTP Mode</CardTitle>
-            <Badge variant={data.authConfig.mode === 'demo' ? 'warning' : 'success'}>
-              {data.authConfig.mode.toUpperCase()}
-            </Badge>
-          </div>
-          <CardDescription>
-            Run Demo Phone + MPIN verification now, then switch to MSG91 or Firebase OTP anytime without app rebuilds.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="auth-mode">OTP Provider Mode</Label>
-            <select
-              id="auth-mode"
-              value={data.authConfig.mode}
-              onChange={(e) =>
-                setData({
-                  ...data,
-                  authConfig: { ...data.authConfig, mode: e.target.value as SettingsBundle['authConfig']['mode'] },
-                })
-              }
-              className="flex h-11 w-full rounded-2xl border border-[#444746] bg-[#282A2C] px-3.5 text-sm text-foreground"
-            >
-              <option value="demo">Demo Auth (In-App Code 1234 — $0 Free)</option>
-              <option value="msg91">MSG91 SMS OTP (Live Provider)</option>
-              <option value="firebase">Firebase Phone Auth (Live Provider)</option>
-            </select>
-          </div>
-          <div className="flex items-center justify-between rounded-xl border border-border p-3">
-            <div>
-              <div className="text-sm font-semibold">Require OTP Step on Signup</div>
-              <div className="text-xs text-muted-foreground">Shows Demo OTP verification before account creation</div>
-            </div>
-            <Switch
-              checked={data.authConfig.otpEnabled}
-              onCheckedChange={(checked) =>
-                setData({ ...data, authConfig: { ...data.authConfig, otpEnabled: checked } })
-              }
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="demo-hint">Demo OTP Code</Label>
-            <Input
-              id="demo-hint"
-              maxLength={6}
-              value={data.authConfig.demoCodeHint}
-              onChange={(e) => setData({ ...data, authConfig: { ...data.authConfig, demoCodeHint: e.target.value } })}
-            />
-          </div>
-          <Button
-            onClick={() => saveSetting('auth_config', data.authConfig)}
-            disabled={savingKey === 'auth_config'}
-          >
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Save Auth Mode
-          </Button>
-        </CardContent>
-      </Card>
-
       {/* Payment QR & UPI */}
-      <Card>
-        <CardHeader>
+      <Card className="flex flex-col">
+        <CardHeader className="p-4 sm:p-5">
           <CardTitle>Payment QR, UPI &amp; Support</CardTitle>
           <CardDescription>Configure payee UPI details shown inside the Android Deposit wizard.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="upi-id">Business UPI ID</Label>
-              <Input
-                id="upi-id"
-                value={data.payment.upiId}
-                onChange={(e) => setData({ ...data, payment: { ...data.payment, upiId: e.target.value } })}
-              />
+        <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0 flex-1 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="upi-id">Business UPI ID</Label>
+                <Input
+                  id="upi-id"
+                  value={data.payment.upiId}
+                  onChange={(e) => setData({ ...data, payment: { ...data.payment, upiId: e.target.value } })}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="payee-name">Payee Display Name</Label>
+                <Input
+                  id="payee-name"
+                  value={data.payment.payeeName}
+                  onChange={(e) => setData({ ...data, payment: { ...data.payment, payeeName: e.target.value } })}
+                />
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="payee-name">Payee Display Name</Label>
+              <Label htmlFor="wa-num">Support WhatsApp Number</Label>
               <Input
-                id="payee-name"
-                value={data.payment.payeeName}
-                onChange={(e) => setData({ ...data, payment: { ...data.payment, payeeName: e.target.value } })}
+                id="wa-num"
+                placeholder="91XXXXXXXXXX"
+                value={data.payment.whatsapp}
+                onChange={(e) => setData({ ...data, payment: { ...data.payment, whatsapp: e.target.value } })}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/60 p-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">Enable Direct UPI App Intents</div>
+                <div className="text-xs text-muted-foreground">PhonePe, Google Pay &amp; Any UPI deep links</div>
+              </div>
+              <Switch
+                checked={data.payment.directUpiEnabled}
+                onCheckedChange={(checked) =>
+                  setData({ ...data, payment: { ...data.payment, directUpiEnabled: checked } })
+                }
               />
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="wa-num">Support WhatsApp Number</Label>
-            <Input
-              id="wa-num"
-              placeholder="91XXXXXXXXXX"
-              value={data.payment.whatsapp}
-              onChange={(e) => setData({ ...data, payment: { ...data.payment, whatsapp: e.target.value } })}
-            />
-          </div>
-          <div className="flex items-center justify-between rounded-xl border border-border p-3">
-            <div>
-              <div className="text-sm font-semibold">Enable Direct UPI App Intents</div>
-              <div className="text-xs text-muted-foreground">PhonePe, Google Pay &amp; Any UPI deep links</div>
-            </div>
-            <Switch
-              checked={data.payment.directUpiEnabled}
-              onCheckedChange={(checked) =>
-                setData({ ...data, payment: { ...data.payment, directUpiEnabled: checked } })
-              }
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button onClick={() => saveSetting('payment_config', data.payment)} disabled={savingKey === 'payment_config'}>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#444746]/40">
+            <Button
+              onClick={() => saveSetting('payment_config', data.payment)}
+              disabled={savingKey === 'payment_config'}
+              className="w-full sm:w-auto"
+            >
               <Save className="h-4 w-4" aria-hidden="true" /> Save Payment Config
             </Button>
-            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
+            <label className="inline-flex h-10 w-full sm:w-auto justify-center cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
               <Upload className="h-4 w-4" aria-hidden="true" /> Upload QR
               <input
                 type="file"
@@ -261,13 +383,13 @@ export function SettingsSection() {
       </Card>
 
       {/* Game Win Rates */}
-      <Card>
-        <CardHeader>
+      <Card className="flex flex-col">
+        <CardHeader className="p-4 sm:p-5">
           <CardTitle>Game Win Rates</CardTitle>
           <CardDescription>Format: &ldquo;10 ka 95&rdquo; (used automatically during result settlement).</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+        <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0 flex-1 flex flex-col justify-between gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
               ['sd', 'Single Digit'],
               ['jd', 'Jodi Digit'],
@@ -288,71 +410,90 @@ export function SettingsSection() {
               </div>
             ))}
           </div>
-          <Button onClick={() => saveSetting('game_win_rates', data.rates)} disabled={savingKey === 'game_win_rates'}>
-            <Save className="h-4 w-4" aria-hidden="true" /> Update Win Rates
-          </Button>
+          <div className="pt-2 border-t border-[#444746]/40">
+            <Button
+              onClick={() => saveSetting('game_win_rates', data.rates)}
+              disabled={savingKey === 'game_win_rates'}
+              className="w-full sm:w-auto"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" /> Update Win Rates
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
       {/* Service Availability & Limits */}
-      <Card>
-        <CardHeader>
+      <Card className="flex flex-col">
+        <CardHeader className="p-4 sm:p-5">
           <CardTitle>Platform Rules &amp; Availability</CardTitle>
           <CardDescription>Control deposit/withdrawal thresholds and maintenance mode.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid grid-cols-3 gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="min-dep">Min Deposit</Label>
-              <Input
-                id="min-dep"
-                value={data.terms.autoDep}
-                onChange={(e) => setData({ ...data, terms: { ...data.terms, autoDep: e.target.value } })}
-              />
+        <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0 flex-1 flex flex-col justify-between gap-4">
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="min-dep">Min Deposit</Label>
+                  <Input
+                    id="min-dep"
+                    value={data.terms.autoDep}
+                    onChange={(e) => setData({ ...data, terms: { ...data.terms, autoDep: e.target.value } })}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="min-wth">Min Withdraw</Label>
+                  <Input
+                    id="min-wth"
+                    value={data.terms.minWth}
+                    onChange={(e) => setData({ ...data, terms: { ...data.terms, minWth: e.target.value } })}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="max-wth">Daily Max Wth</Label>
+                  <Input
+                    id="max-wth"
+                    value={data.terms.maxWth}
+                    onChange={(e) => setData({ ...data, terms: { ...data.terms, maxWth: e.target.value } })}
+                  />
+                </div>
+              </div>
+              <Button
+                onClick={() => saveSetting('terms_rules', data.terms)}
+                variant="outline"
+                disabled={savingKey === 'terms_rules'}
+                className="w-full sm:w-auto"
+              >
+                Save Limits
+              </Button>
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="min-wth">Min Withdraw</Label>
+
+            <div className="border-t border-[#444746]/50 pt-4 space-y-3">
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/60 p-3.5">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold">Pause New Customer Activity</div>
+                  <div className="text-xs text-muted-foreground">Blocks new signups, bids, and fund requests</div>
+                </div>
+                <Switch
+                  checked={data.availability.paused}
+                  onCheckedChange={(paused) =>
+                    setData({ ...data, availability: { ...data.availability, paused } })
+                  }
+                />
+              </div>
               <Input
-                id="min-wth"
-                value={data.terms.minWth}
-                onChange={(e) => setData({ ...data, terms: { ...data.terms, minWth: e.target.value } })}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="max-wth">Daily Max Wth</Label>
-              <Input
-                id="max-wth"
-                value={data.terms.maxWth}
-                onChange={(e) => setData({ ...data, terms: { ...data.terms, maxWth: e.target.value } })}
+                value={data.availability.message}
+                onChange={(e) => setData({ ...data, availability: { ...data.availability, message: e.target.value } })}
+                placeholder="Maintenance notice displayed in Android app"
               />
             </div>
           </div>
-          <Button onClick={() => saveSetting('terms_rules', data.terms)} variant="outline" disabled={savingKey === 'terms_rules'}>
-            Save Limits
-          </Button>
 
-          <div className="border-t border-border pt-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-sm font-semibold">Pause New Customer Activity</div>
-                <div className="text-xs text-muted-foreground">Blocks new signups, bids, and fund requests</div>
-              </div>
-              <Switch
-                checked={data.availability.paused}
-                onCheckedChange={(paused) =>
-                  setData({ ...data, availability: { ...data.availability, paused } })
-                }
-              />
-            </div>
-            <Input
-              value={data.availability.message}
-              onChange={(e) => setData({ ...data, availability: { ...data.availability, message: e.target.value } })}
-              placeholder="Maintenance notice displayed in Android app"
-            />
+          <div className="pt-2 border-t border-[#444746]/40">
             <Button
               variant={data.availability.paused ? 'destructive' : 'default'}
               onClick={() => saveSetting('service_availability', data.availability)}
               disabled={savingKey === 'service_availability'}
+              className="w-full sm:w-auto"
             >
               Save Availability State
             </Button>
@@ -418,7 +559,7 @@ export function AnnouncementsSection() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 required
-                className="w-full rounded-lg border border-input bg-card p-3 text-sm"
+                className="w-full rounded-2xl border border-[#444746] bg-[#282A2C] p-3.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
             <Button type="submit" className="w-full">
@@ -434,15 +575,18 @@ export function AnnouncementsSection() {
         </CardHeader>
         <CardContent className="space-y-3">
           {items.map((it) => (
-            <div key={it.id} className="flex items-start justify-between gap-3 rounded-xl border border-border p-3.5">
-              <div>
-                <div className="flex items-center gap-2">
+            <div
+              key={it.id}
+              className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between rounded-2xl border border-[#444746]/70 bg-[#282A2C]/50 p-3.5"
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <strong className="text-sm">{it.title}</strong>
                   <Badge variant={it.status === 'ACTIVE' ? 'success' : 'secondary'}>{it.status}</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">{it.message}</p>
+                <p className="text-xs text-muted-foreground mt-1 break-words">{it.message}</p>
               </div>
-              <Button size="sm" variant="outline" onClick={() => toggleArchive(it.id, it.status)}>
+              <Button size="sm" variant="outline" className="self-start shrink-0" onClick={() => toggleArchive(it.id, it.status)}>
                 {it.status === 'ACTIVE' ? 'Archive' : 'Restore'}
               </Button>
             </div>
