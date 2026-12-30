@@ -226,7 +226,7 @@ ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, u
   const migPath = path.join(rootDir, 'apps', 'web', 'migrations', '0003_client_brand.sql');
   fs.writeFileSync(migPath, migrationSql, 'utf8');
 
-  console.log(`\nConfigured white-label build for "${cfg.clientName}" (${cfg.slug}):`);
+  console.log(`\nProvisioned instance configuration for "${cfg.clientName}" (${cfg.slug}):`);
   console.log(`- Profile saved:      clients/${cfg.slug}.json`);
   console.log(`- Android app config: apps/mobile/app.json (${cfg.androidPackage})`);
   console.log(`- Cloudflare Worker:  apps/web/cloudflare.config.ts (${cfg.workerName})`);

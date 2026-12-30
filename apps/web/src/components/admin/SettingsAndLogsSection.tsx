@@ -79,15 +79,15 @@ export function SettingsSection() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      {/* Client White-Label Brand & APK */}
+      {/* Application Branding & APK */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Client Brand &amp; APK Link</CardTitle>
-            <Badge variant="default">WHITE-LABEL</Badge>
+            <CardTitle>Application Branding &amp; APK Distribution</CardTitle>
+            <Badge variant="default">BRAND</Badge>
           </div>
           <CardDescription>
-            Customize client identity shown across the Android app and shareable APK download link.
+            Configure application title, tagline, logo artwork, and Android APK distribution URL.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

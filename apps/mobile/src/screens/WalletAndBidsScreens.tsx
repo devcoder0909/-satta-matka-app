@@ -62,7 +62,7 @@ export function WalletScreen({ navigation }: { navigation: any }) {
         <Card style={{ gap: 14, alignItems: 'center' }}>
           <Text style={[styles.title, { color: colors.inkPrimary }]}>Sign in to view Wallet</Text>
           <Text style={{ fontSize: 13, color: colors.inkMuted, textAlign: 'center' }}>
-            Manage deposits, withdrawals, bank accounts, and transaction passbook.
+            Manage deposits, withdrawals, bank accounts, and transaction history.
           </Text>
           <AppButton title="Log in / Sign up" onPress={() => navigation.navigate('Auth')} style={{ width: '100%' }} />
         </Card>
@@ -82,12 +82,10 @@ export function WalletScreen({ navigation }: { navigation: any }) {
         contentContainerStyle={styles.listContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accentBlue} />}
         ListHeaderComponent={
-          <View style={{ gap: 14, marginBottom: 14 }}>
-            <Card style={{ gap: 16 }}>
+          <View style={{ gap: 16, marginBottom: 12 }}>
+            <View style={[styles.moneyCard, { backgroundColor: '#192338', borderColor: '#263554' }]}>
               <View>
-                <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 1, color: colors.inkMuted }}>
-                  AVAILABLE BALANCE
-                </Text>
+                <Text style={{ fontSize: 12, fontWeight: '600', color: colors.inkBody }}>Available balance</Text>
                 <Text style={[styles.balHero, { color: colors.inkPrimary }]}>₹{user.walletBalance}</Text>
               </View>
               <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -106,7 +104,11 @@ export function WalletScreen({ navigation }: { navigation: any }) {
                   style={{ flex: 1 }}
                 />
               </View>
-            </Card>
+            </View>
+
+            <View style={styles.rowBetween}>
+              <Text style={{ fontSize: 17, fontWeight: '800', color: colors.inkPrimary }}>Transaction history</Text>
+            </View>
 
             <View style={styles.filterRow}>
               {(['ALL', 'DEPOSIT', 'WITHDRAW'] as const).map((f) => (
@@ -135,9 +137,10 @@ export function WalletScreen({ navigation }: { navigation: any }) {
             </View>
           </View>
         }
-        ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const isDeposit = item.type === 'DEPOSIT';
+          const isFirst = index === 0;
+          const isLast = index === txns.length - 1;
           const tone =
             item.status === 'SUCCESS' || item.status === 'PAID'
               ? 'success'
@@ -145,9 +148,23 @@ export function WalletScreen({ navigation }: { navigation: any }) {
               ? 'danger'
               : 'warning';
           return (
-            <Card style={{ gap: 10 }}>
+            <View
+              style={[
+                styles.groupedTxnRow,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.borderSubtle,
+                  borderTopLeftRadius: isFirst ? 22 : 0,
+                  borderTopRightRadius: isFirst ? 22 : 0,
+                  borderBottomLeftRadius: isLast ? 22 : 0,
+                  borderBottomRightRadius: isLast ? 22 : 0,
+                  borderTopWidth: isFirst ? 1 : 0,
+                  borderBottomWidth: 1,
+                },
+              ]}
+            >
               <View style={styles.rowBetween}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
                   <View
                     style={[
                       styles.txnCircle,
@@ -160,11 +177,11 @@ export function WalletScreen({ navigation }: { navigation: any }) {
                       <ArrowUpRight color={colors.onPrimarySoft} size={18} />
                     )}
                   </View>
-                  <View>
+                  <View style={{ flex: 1 }}>
                     <Text style={{ fontWeight: '700', fontSize: 14, color: colors.inkPrimary }}>
                       {isDeposit ? 'Wallet Deposit' : 'Withdrawal'}
                     </Text>
-                    <Text style={{ fontSize: 11, color: colors.inkMuted }}>
+                    <Text style={{ fontSize: 11, color: colors.inkMuted }} numberOfLines={1}>
                       {item.req_code} · {item.utr_number ? `UTR ${item.utr_number}` : item.destination_masked || item.method}
                     </Text>
                   </View>
@@ -184,7 +201,7 @@ export function WalletScreen({ navigation }: { navigation: any }) {
                 </View>
               </View>
               {item.admin_note ? <Text style={{ fontSize: 11, color: colors.inkMuted }}>Note: {item.admin_note}</Text> : null}
-            </Card>
+            </View>
           );
         }}
         ListEmptyComponent={
@@ -223,7 +240,7 @@ export function BidsScreen({ navigation }: { navigation: any }) {
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas, justifyContent: 'center', padding: 24 }]}>
         <Card style={{ gap: 14, alignItems: 'center' }}>
           <ReceiptText color={colors.accentBlue} size={36} />
-          <Text style={[styles.title, { color: colors.inkPrimary }]}>Sign in to view My Bids</Text>
+          <Text style={[styles.title, { color: colors.inkPrimary }]}>Sign in to view Activity</Text>
           <AppButton title="Log in / Sign up" onPress={() => navigation.navigate('Auth')} style={{ width: '100%' }} />
         </Card>
       </SafeAreaView>
@@ -236,7 +253,7 @@ export function BidsScreen({ navigation }: { navigation: any }) {
         <Text style={[styles.headerTitle, { color: colors.inkPrimary }]}>Activity &amp; Bids</Text>
       </View>
 
-      <View style={[styles.filterRow, { paddingHorizontal: 16, paddingBottom: 6 }]}>
+      <View style={[styles.filterRow, { paddingHorizontal: 16, paddingBottom: 8 }]}>
         {(['ALL', 'PENDING', 'WON', 'LOST'] as const).map((st) => (
           <Pressable
             key={st}
@@ -298,9 +315,11 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 22, fontWeight: '800' },
   title: { fontSize: 18, fontWeight: '800' },
   listContent: { padding: 16, paddingBottom: 28 },
-  balHero: { fontSize: 34, fontWeight: '800', fontVariant: ['tabular-nums'], marginTop: 2 },
+  moneyCard: { borderRadius: 28, borderWidth: 1, padding: 20, gap: 16 },
+  balHero: { fontSize: 36, fontWeight: '800', fontVariant: ['tabular-nums'], marginTop: 2 },
   filterRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   filterPill: { minHeight: 38, paddingHorizontal: 16, borderRadius: 9999, borderWidth: 1, justifyContent: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  txnCircle: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  groupedTxnRow: { borderLeftWidth: 1, borderRightWidth: 1, paddingHorizontal: 16, paddingVertical: 14, gap: 6 },
+  txnCircle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });

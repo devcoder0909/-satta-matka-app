@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -20,6 +20,26 @@ import { WithdrawScreen } from '../screens/WithdrawScreen';
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
+function NavPillIcon({
+  focused,
+  icon: Icon,
+  activeBg,
+  activeColor,
+  inactiveColor,
+}: {
+  focused: boolean;
+  icon: React.ComponentType<{ color?: string; size?: number }>;
+  activeBg: string;
+  activeColor: string;
+  inactiveColor: string;
+}) {
+  return (
+    <View style={[styles.pillWrap, focused && { backgroundColor: activeBg }]}>
+      <Icon color={focused ? activeColor : inactiveColor} size={20} />
+    </View>
+  );
+}
+
 function MainTabs() {
   const { colors } = useAppTheme();
 
@@ -27,46 +47,102 @@ function MainTabs() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accentBlue,
+        tabBarActiveTintColor: colors.inkPrimary,
         tabBarInactiveTintColor: colors.inkMuted,
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.borderSubtle,
           borderTopWidth: 1,
-          height: 68,
+          height: 74,
           paddingBottom: 10,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: '700',
+          marginTop: 2,
         },
       }}
     >
       <Tab.Screen
         name="HomeTab"
         component={HomeScreen}
-        options={{ title: 'Home', tabBarIcon: ({ color, size }) => <Home color={color} size={size} /> }}
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon
+              focused={focused}
+              icon={Home}
+              activeBg={colors.primarySoft}
+              activeColor={colors.onPrimarySoft}
+              inactiveColor={colors.inkMuted}
+            />
+          ),
+        }}
       />
       <Tab.Screen
         name="BidsTab"
         component={BidsScreen}
-        options={{ title: 'My Bids', tabBarIcon: ({ color, size }) => <ReceiptText color={color} size={size} /> }}
+        options={{
+          title: 'Activity',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon
+              focused={focused}
+              icon={ReceiptText}
+              activeBg={colors.primarySoft}
+              activeColor={colors.onPrimarySoft}
+              inactiveColor={colors.inkMuted}
+            />
+          ),
+        }}
       />
       <Tab.Screen
         name="WalletTab"
         component={WalletScreen}
-        options={{ title: 'Money', tabBarIcon: ({ color, size }) => <Wallet color={color} size={size} /> }}
+        options={{
+          title: 'Money',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon
+              focused={focused}
+              icon={Wallet}
+              activeBg={colors.primarySoft}
+              activeColor={colors.onPrimarySoft}
+              inactiveColor={colors.inkMuted}
+            />
+          ),
+        }}
       />
       <Tab.Screen
         name="ChartsTab"
         component={ChartsScreen}
-        options={{ title: 'Charts', tabBarIcon: ({ color, size }) => <LineChart color={color} size={size} /> }}
+        options={{
+          title: 'Charts',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon
+              focused={focused}
+              icon={LineChart}
+              activeBg={colors.primarySoft}
+              activeColor={colors.onPrimarySoft}
+              inactiveColor={colors.inkMuted}
+            />
+          ),
+        }}
       />
       <Tab.Screen
         name="ProfileTab"
         component={ProfileScreen}
-        options={{ title: 'You', tabBarIcon: ({ color, size }) => <User color={color} size={size} /> }}
+        options={{
+          title: 'You',
+          tabBarIcon: ({ focused }) => (
+            <NavPillIcon
+              focused={focused}
+              icon={User}
+              activeBg={colors.primarySoft}
+              activeColor={colors.onPrimarySoft}
+              inactiveColor={colors.inkMuted}
+            />
+          ),
+        }}
       />
     </Tab.Navigator>
   );
@@ -119,3 +195,13 @@ export function RootNavigator() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  pillWrap: {
+    width: 60,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
