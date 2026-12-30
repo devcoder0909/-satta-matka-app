@@ -1,0 +1,24 @@
+PAYMENT LAYOUT, QR FRESHNESS AND PERFORMANCE UPDATE
+
+1. Back up your current public_html files, including .htaccess.
+2. Upload the ZIP contents into public_html, preserving folders and replacing the included files. The .htaccess file must also be uploaded (your file manager may hide dotfiles).
+3. Admin > Payment QR & UPI: confirm the actual UPI ID and upload your QR image, then save. Previously saved admin QR images remain supported. No database migration is needed. A sample/bundled QR is no longer used when no QR is configured or an image fails to load.
+4. Reopen the app or refresh the browser to load the updated version. No Android rebuild is required for these website changes when the WebView follows normal HTTP caching. If the APK explicitly forces LOAD_CACHE_ONLY or LOAD_CACHE_ELSE_NETWORK, update it to LOAD_DEFAULT in AI Studio and rebuild; that native behavior cannot be verified from this website workspace.
+
+Changes:
+- The Play circle sits half above the bottom navigation rail.
+- Payment app cards, the generic UPI link and the QR card use tighter spacing.
+- The QR card is 224px tall in the tested 390px and 632px layouts. Its 144px QR image retains its full aspect ratio and quiet area. UPI controls stay alongside it; very narrow screens stack them.
+- Only the admin-saved QR is shown. There is no external QR generation or bundled-image fallback. A failed image shows an unavailable message.
+- QR uploads use unique filenames and a configuration revision. Each fresh payment configuration adds a refresh token to the displayed QR URL. Payment QR requests bypass the service-worker cache and are never replaced by an offline QR copy.
+- Payment settings refresh on entering Add Money, when the payment screen resumes, when connectivity returns, and every 30 seconds while that payment screen is visible. There is no global payment-image polling while the screen is closed.
+- Mutable HTML/JS/CSS revalidate online, the service worker bypasses HTTP cache for its own update checks, and older service-worker caches are removed when the new worker activates. APIs never use cached financial responses. Static offline shell resources remain available; no automatic reload interrupts an active form or bet.
+- Fonts reuse the current static cache instead of requesting a network refresh each time. A completed market refresh now renders the market list once, versus three times in the previous implementation. Concurrent refresh requests remain combined into one request.
+
+Validation performed locally:
+- Real multipart PHP upload/replacement/invalid-image handling in an isolated SQLite fixture.
+- Mobile browser layout, compact QR dimensions, tight gaps, half-raised Play icon, image error behavior, live configuration changes and payment amounts.
+- Service-worker cache policy: no stale QR fallback, no cached API data, fresh online scripts/images, cached fonts with zero network calls.
+- Payment handoff, referral page, native download banner, support, minimum bid, and admin authentication regression checks.
+
+Still verify on hosting and the actual APK: successful QR scanning, payment app handoff, updated admin QR display after saving, and performance on your users' devices/network. This update does not establish a measured production speed improvement or validate the native Android build. Future deployments should continue bumping asset/service-worker versions and preserving these response headers. A CDN that overrides origin cache headers must be configured separately.

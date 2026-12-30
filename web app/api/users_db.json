@@ -1,0 +1,12 @@
+[
+  {
+    "id": 9991,
+    "user_id": "MB9991",
+    "name": "Test Dep User",
+    "mobile": "9876543210",
+    "password": "hashedpassword",
+    "pin": "1234",
+    "wallet_balance": 100,
+    "status": "ACTIVE"
+  }
+]

@@ -1,0 +1,14 @@
+DIRECT APK DOWNLOAD UPDATE
+
+Upload the ZIP contents into public_html, preserving folders. Keep your existing downloads/Carlo567.apk file: this ZIP contains no APK and does not replace it.
+
+Make sure downloads/.htaccess is uploaded even if your file manager hides dotfiles. That file tells Apache/LiteSpeed to serve APKs as download attachments and to revalidate changed APKs. Existing saved download banners are normalized by the updated website script so they no longer open another tab. New admin banner templates also use a download link. APKs bypass the website service-worker cache.
+
+After upload, refresh the website and click Download APK. The current page should remain open while the browser starts the download. The same direct URL also receives an attachment response:
+https://matkabooking.online/downloads/Carlo567.apk
+
+A browser may still show its normal save, download permission or APK security confirmation. The website cannot remove those browser controls.
+
+If Hostinger CDN keeps the previous APK headers, purge its cache once after upload. No terminal or Firebase changes are needed.
+
+Validated locally in Edge: an existing target=_blank banner becomes a download link, one click downloads one file, the page URL stays unchanged, and no new tab opens. The hosting attachment header requires this upload before it can be verified live.

@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en" class="notranslate" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <meta name="googlebot" content="notranslate">
+    <title>Carlo 567 | Market Results, Schedules & Charts</title>
+    <link rel="canonical" href="https://matkabooking.online/">
+    <meta name="description" content="View market schedules, declared results, Panel charts and Jodi charts on Carlo 567. Browse day and night markets in one place.">
+    <meta name="theme-color" content="#d92642">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Carlo 567">
+    <link rel="apple-touch-icon" href="assets/logo.jpg">
+    <link rel="manifest" href="manifest.php">
+    <meta name="robots" content="index, follow">
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Carlo 567",
+      "url": "https://matkabooking.online/",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Android, iOS, Web",
+      "description": "Market schedules, declared results, Panel charts and Jodi charts."
+    }
+    </script>
+
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+
+    <!-- Client CSS Engine -->
+    <link rel="stylesheet" href="css/style.css?v=2.7">
+    <link rel="stylesheet" href="css/home.css?v=5.6">
+    <link rel="stylesheet" href="css/interface.css?v=5.3">
+    <link rel="stylesheet" href="css/mobile.css?v=5.4">
+    <link rel="stylesheet" href="css/workflows.css?v=4.7">
+    <link rel="stylesheet" href="css/refinements.css?v=1.3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Carlo 567 | Results & Charts">
+<meta property="og:description" content="Market schedules, declared results, Panel and Jodi charts.">
+<meta property="og:url" content="https://matkabooking.online/">
+<meta property="og:image" content="https://matkabooking.online/assets/logo.jpg">
+    <script>
+        (function() {
+            var stubs = [
+                'openWalletModal', 'openAuthModal', 'openAddFundModal', 'openWithdrawFundModal',
+                'openWithdrawModal', 'openDepositWithdrawHistoryModal', 'openAddBankDetailsModal',
+                'openNotificationsModal', 'openProfileModal', 'openAllBidsModal',
+                'openMarketGamesModal', 'openBidModal', 'openGameRatesModal', 'closeAllModals', 'openSidebar', 'closeSidebar'
+            ];
+            stubs.forEach(function(fn) {
+                if (!window[fn]) {
+                    window[fn] = function() {
+                        var args = arguments;
+                        if (document.readyState === 'loading') {
+                            document.addEventListener('DOMContentLoaded', function() {
+                                if (typeof window[fn] === 'function' && window[fn] !== arguments.callee) {
+                                    window[fn].apply(window, args);
+                                }
+                            }, { once: true });
+                        }
+                    };
+                }
+            });
+        })();
+    </script>
+    <link rel="stylesheet" href="css/finance.css?v=1.2">
+    <link rel="stylesheet" href="css/app-screens.css?v=1.0">
+    <link rel="stylesheet" href="css/pages.css?v=1.2">
+    <link rel="stylesheet" href="css/notifications.css?v=1.3">
+    <link rel="stylesheet" href="css/premium.css?v=3.13">
+    <script src="/js/owner-brand.js" defer></script>
+    <link rel="stylesheet" href="/css/service-status.css?v=1.0">
+</head>
+<body class="notranslate premium-home auth-pending" translate="no">
+    <a class="skip-content" href="#marketExplorerContainer">Skip to markets</a>
+
+    <!-- TOP APPLICATION HEADER -->
+    <header class="app-header">
+        <div class="header-left">
+            <button class="header-icon-btn" onclick="openSidebar()" title="Navigation Menu">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+            <div id="headerBrandLogo" class="header-brand">
+                <img src="assets/logo.jpg" alt="Carlo 567 Logo" width="38" height="38" class="brand-img" loading="eager" decoding="async" fetchpriority="high" onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <span class="brand-title">CARLO <span>567</span></span>
+                    <span class="brand-tagline">play. bet. win.</span>
+                </div>
+            </div>
+            <div id="headerPageTitle" class="header-page-title" style="display: none;"></div>
+        </div>
+
+        <div class="header-right">
+            <!-- Guest Login Button (Only Login action shown in navigation) -->
+            <button class="btn-primary-pill" id="headerAuthBtn" onclick="openAuthModal('LOGIN')" title="Login to Play" style="display: none;">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </button>
+
+            <!-- Live Wallet Pill (shown when logged in) -->
+            <button type="button" class="wallet-pill" id="headerWalletPill" onclick="openWalletModal()" title="View Wallet Balance" style="display: none;">
+                <i class="fa-solid fa-wallet wallet-icon"></i>
+                <span class="wallet-amount" id="walletBalance">₹0.00</span>
+            </button>
+
+            <!-- Notification Bell Icon (Shown only for authenticated users) -->
+            <button class="header-icon-btn notify-btn" id="headerNotifyBtn" onclick="openNotificationsModal()" title="Notifications" style="display: none;">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notify-dot"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN BODY CONTAINER -->
+    <main class="container">
+        <div id="serviceStatusNotice" class="service-status-notice" data-service-status-notice role="status" aria-live="polite" hidden></div>
+
+        <!-- ================================================================= -->
+        <!-- 1. PUBLIC VISITOR HERO BANNER (Visible when not logged in)        -->
+        <!-- ================================================================= -->
+        <section id="publicVisitorSection" class="view-section">
+            <div class="spotlight-hero">
+                <div class="spotlight-copy">
+                    <h1>Your Market.<br><em>Your Game.</em></h1>
+                    <p>Results, schedules and charts.</p>
+                    <div class="spotlight-actions">
+                        <button type="button" class="spotlight-primary" onclick="scrollToMarkets()">Explore markets <span aria-hidden="true">&#8599;</span></button>
+                        <button type="button" class="spotlight-secondary" onclick="openChartsModal()">View charts <span aria-hidden="true">&#8594;</span></button>
+                    </div>
+                </div>
+                <div class="spotlight-art" aria-hidden="true">
+                    <div class="number-orbit orbit-outer"></div><div class="number-orbit orbit-inner"></div>
+                    <div class="number-tile tile-back"><span>9</span></div>
+                    <div class="number-tile tile-front"><span>7</span><small>MATKA / BOOKING</small></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 2. AUTHENTICATED USER DASHBOARD (Visible when logged in)          -->
+        <!-- ================================================================= -->
+        <section id="userDashboardSection" class="view-section account-dashboard" style="display:none;">
+            <div class="account-card">
+                <div class="account-card-header">
+                    <div class="account-user-meta">
+                        <div class="account-avatar-pill"><i class="fa-solid fa-user"></i></div>
+                        <div>
+                            <h2 class="account-name"><span id="dashUserNameDisplay">Member</span></h2>
+                            <span id="dashUserPhoneDisplay" class="account-phone" hidden></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-profile-gear" onclick="openProfileModal()" aria-label="Open profile" title="Profile Settings"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+                </div>
+                <div class="account-balance-row">
+                    <div class="balance-meta">
+                        <span class="bal-label">Wallet Balance</span>
+                        <strong class="bal-amount" id="dashUserCreditBalance">&#8377;0.00</strong>
+                        <button type="button" id="dashboardPendingWithdrawal" hidden onclick="openDepositWithdrawHistoryModal('WITHDRAW')" class="pending-withdrawal-link"></button>
+                    </div>
+                    <div class="balance-actions">
+                        <button type="button" onclick="openAddFundModal()" class="btn-bal-action deposit"><i class="fa-solid fa-plus"></i> Add Fund</button>
+                        <button type="button" onclick="openWithdrawFundModal()" class="btn-bal-action withdraw"><i class="fa-solid fa-arrow-up-right-from-square"></i> Withdraw</button>
+                    </div>
+                </div>
+                <div class="account-shortcuts-grid">
+                    <button type="button" class="dash-shortcut" onclick="scrollToMarkets()"><i class="fa-solid fa-store" aria-hidden="true"></i><span>Markets</span></button>
+                    <button type="button" class="dash-shortcut" onclick="openChartsModal()"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Charts</span></button>
+                    <button type="button" class="dash-shortcut" onclick="openDepositWithdrawHistoryModal()"><i class="fa-solid fa-receipt" aria-hidden="true"></i><span>Passbook</span></button>
+                    <button type="button" class="dash-shortcut" onclick="openAddBankDetailsModal()"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Bank / UPI</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOMEPAGE APK DOWNLOAD ADVERTISEMENT BANNER (Admin Managed) -->
+        <div id="homepageApkBannerContainer" class="homepage-apk-banner-container" style="display: none;"></div>
+
+        <!-- ================================================================= -->
+        <!-- 3. LIVE MARKETS EXPLORER (Available for browsing & gameplay)      -->
+        <!-- ================================================================= -->
+        <nav class="home-quick-access" aria-label="Quick access">
+            <button type="button" class="home-quick-deposit" onclick="openHomeDeposit()" aria-label="Deposit money"><span class="home-quick-icon" aria-hidden="true"><i class="fa-solid fa-arrow-down"></i></span><span class="home-quick-label">Deposit</span><span class="home-quick-hint"></span></button>
+            <button type="button" onclick="openAllBidsModal()"><span class="home-quick-icon" aria-hidden="true"><i class="fa-solid fa-receipt"></i></span><span class="home-quick-label">My bids</span></button>
+            <button type="button" onclick="openChartsModal()"><span class="home-quick-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></span><span class="home-quick-label">Charts</span></button>
+            <button type="button" onclick="openGameRatesModal()"><span class="home-quick-icon" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span><span class="home-quick-label">Win rates</span></button>
+        </nav>
+        <div id="marketExplorerContainer" tabindex="-1">
+            <div class="market-list-heading">
+                <div class="market-heading-text">
+                    <h2>Markets</h2>
+                    <span class="market-summary-pill" id="marketListSummary" role="status">Loading schedules and results...</span>
+                </div>
+            </div>
+            <div id="marketLoadNotice" class="market-load-notice" role="status" hidden></div>
+            <!-- MARKET EXPLORER SEARCH & REFRESH TOOLBAR -->
+            <section class="market-explorer-toolbar" id="marketExplorerToolbar">
+                <div class="market-search-box">
+                    <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                    <input type="search" id="marketSearchInput" class="market-search-input" placeholder="Search a market or result..." aria-label="Search markets" autocomplete="off" oninput="handleMarketSearch(this.value)">
+                    <button type="button" class="search-clear-btn" id="clearMarketSearchBtn" onclick="clearMarketSearch()" title="Clear search" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <button type="button" class="market-refresh" id="marketRefreshButton" onclick="refreshMarkets()" aria-label="Refresh markets"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>Refresh</span></button>
+            </section>
+            <section class="markets-section" aria-label="Markets">
+                <div class="markets-grid" id="marketsContainer">
+                    <!-- Populated dynamically via app.js -->
+                </div>
+            </section>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- 4. MATKA PLAY MARKET RATES SECTION (Authoritative Win Rates)      -->
+
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="mobile-bottom-nav" id="appBottomNav" aria-label="Main navigation">
+        <!-- Rendered dynamically via renderBottomNav() in app.js -->
+    </nav>
+
+    <!-- SIDEBAR DRAWER OVERLAY -->
+    <div class="sidebar-drawer-overlay" id="sidebarOverlay" role="dialog" aria-modal="true" aria-label="Navigation" onclick="closeSidebar()">
+        <div class="sidebar-drawer-content" onclick="event.stopPropagation()">
+            <div class="sidebar-user-card" id="sidebarUserCard" onclick="openProfileModal()" style="cursor: pointer;">
+                <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+                <div class="user-details">
+                    <strong class="user-name" id="sidebarUserName">Guest Player</strong>
+                    <span class="user-phone" id="sidebarUserPhone">Click to Login</span>
+                    <span class="user-wallet-badge">Balance: <strong id="profileWalletBal">₹0.00</strong></span>
+                </div>
+                <button class="sidebar-close-btn" type="button" aria-label="Close menu" onclick="event.stopPropagation(); closeSidebar();"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <nav class="sidebar-menu-list" id="sidebarMenuList">
+                <a href="javascript:void(0)" class="menu-item-row" id="menuItemHome" onclick="closeAllModals()"><i class="fa-solid fa-house"></i> <span>Home / Markets</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" onclick="openWalletModal()"><i class="fa-solid fa-wallet"></i> <span>Wallet (<span id="sidebarMenuBal">₹0.00</span>)</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" onclick="openAllBidsModal()"><i class="fa-solid fa-receipt"></i> <span>My Placed Bids</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" onclick="openDepositWithdrawHistoryModal()"><i class="fa-solid fa-clock-rotate-left"></i> <span>Passbook / History</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" onclick="openAddBankDetailsModal()"><i class="fa-solid fa-building-columns"></i> <span>Bank & UPI Accounts</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" onclick="openChartsModal()"><i class="fa-solid fa-chart-line"></i> <span>Market Charts</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" id="menuItemBonus" onclick="openBonusModal()" style="display: none;"><i class="fa-solid fa-gift"></i> <span id="menuItemBonusLabel">Refer & Earn (₹10)</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" onclick="openGameRatesModal()"><i class="fa-solid fa-star"></i> <span>Game Win Rates</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" onclick="openTermsModal()"><i class="fa-solid fa-file-contract"></i> <span>Rules & Policies</span></a>
+                <a href="javascript:void(0)" class="menu-item-row" id="sidebarAuthLink" onclick="handleAuthAction()" style="color: #B71C1C; font-weight: 800; border-top: 1px solid #E2E8F0; margin-top: 8px;"><i class="fa-solid fa-right-to-bracket" id="sidebarAuthIcon"></i> <span id="sidebarAuthText">Login</span></a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 0. USER LOGIN & SIGNUP AUTH MODAL (MANDATORY TO PLAY) -->
+    <div class="modal-overlay" id="authModalOverlay" role="dialog" aria-modal="true" aria-label="Account access">
+        <div class="modal-container" style="max-width: 440px;">
+            <div class="modal-header">
+                <div>
+                    <img class="auth-brand-logo" src="assets/logo.jpg" alt="Carlo 567" width="78" height="78" decoding="async">
+                    <h1 class="modal-title" id="authPageHeading">Welcome back</h1>
+                </div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Alert Box for Auth Messages -->
+            <div id="authServiceStatusNotice" class="service-status-notice" data-service-status-notice role="status" aria-live="polite" hidden></div>
+            <div id="authAlertBox" role="status" aria-live="polite" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 12px;"></div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
+                <div class="form-group">
+                    <label for="loginMobileInput" style="font-size: 13px; font-weight: 700; color: #1E293B; display: block; margin-bottom: 6px;">
+                        Mobile number
+                    </label>
+                    <div style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; overflow: hidden;">
+                        <span style="padding: 10px 12px; background: #F8FAFC; border-right: 1px solid #CBD5E1; font-weight: 700; color: #475569; font-size: 13px;">+91</span>
+                        <input type="tel" id="loginMobileInput" name="username" autocomplete="username" class="form-input" placeholder="10-digit number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" required style="border: none; box-shadow: none;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label for="loginPasswordInput" style="font-size: 13px; font-weight: 700; color: #1E293B;">
+                            4-digit PIN
+                        </label>
+                        <a class="auth-forgot-link" href="?page=login" onclick="switchAuthTab('FORGOT'); return false;" style="color: #B71C1C; font-size: 12px; font-weight: 700; text-decoration: none;">Forgot PIN?</a>
+                    </div>
+                    <div class="password-input-wrap" style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="loginPasswordInput" name="password" class="form-input" placeholder="4-digit PIN" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" style="padding-right: 42px; width: 100%; letter-spacing: 2px;">
+                        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('loginPasswordInput', this)" aria-label="Show PIN" style="position: absolute; right: 8px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 16px; padding: 6px;">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="form-btn primary" id="loginSubmitBtn" style="padding: 12px; font-size: 15px; font-weight: 800; margin-top: 4px;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Log in
+                </button>
+
+                
+            </form>
+
+            <!-- FORGOT PASSWORD FORM -->
+            <form id="forgotForm" onsubmit="handleForgotSubmit(event)" style="display: none; flex-direction: column; gap: 12px; margin-top: 14px;">
+                <div class="form-group">
+                    <label for="forgotMobileInput" style="font-size: 13px; font-weight: 700; color: #1E293B; display: block; margin-bottom: 6px;">
+                        Mobile number
+                    </label>
+                    <div style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; overflow: hidden;">
+                        <span style="padding: 10px 12px; background: #F8FAFC; border-right: 1px solid #CBD5E1; font-weight: 700; color: #475569; font-size: 13px;">+91</span>
+                        <input type="tel" id="forgotMobileInput" name="tel-national" autocomplete="tel-national" class="form-input" placeholder="10-digit number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" required style="border: none; box-shadow: none;">
+                    </div>
+                </div>
+
+                <div id="forgotOtpStep" class="form-group" hidden>
+                    <label for="forgotOtpInput">SMS code</label>
+                    <input id="forgotOtpInput" class="form-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit code">
+                    <button type="button" class="otp-resend" onclick="resendPhoneCode('reset', this)">Resend code</button>
+                </div>
+                <button type="submit" class="form-btn primary" id="forgotSubmitBtn" style="padding: 12px; font-size: 15px; font-weight: 800; margin-top: 4px;">
+                    <i class="fa-solid fa-paper-plane"></i> Send code
+                </button>
+
+            </form>
+
+            <!-- RESET PASSWORD FORM (TOKEN BASED) -->
+            <form id="resetPasswordForm" onsubmit="handleResetPasswordSubmit(event)" style="display: none; flex-direction: column; gap: 12px; margin-top: 14px;">
+                <div class="form-group">
+                    <label for="resetNewPassInput" style="font-size: 13px; font-weight: 700; color: #1E293B; display: block; margin-bottom: 6px;">
+                        <i class="fa-solid fa-lock" style="color: #B71C1C;"></i> New 4-Digit PIN *
+                    </label>
+                    <div class="password-input-wrap" style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="resetNewPassInput" name="new-password" autocomplete="new-password" class="form-input" placeholder="4-digit PIN" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required style="padding-right: 42px; width: 100%; letter-spacing: 2px;">
+                        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('resetNewPassInput', this)" aria-label="Show PIN" style="position: absolute; right: 8px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 16px; padding: 6px;">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="resetConfirmPassInput" style="font-size: 13px; font-weight: 700; color: #1E293B; display: block; margin-bottom: 6px;">
+                        <i class="fa-solid fa-lock-open" style="color: #B71C1C;"></i> Confirm New PIN *
+                    </label>
+                    <div class="password-input-wrap" style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="resetConfirmPassInput" name="confirm-password" autocomplete="new-password" class="form-input" placeholder="Repeat 4-digit PIN" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required style="padding-right: 42px; width: 100%; letter-spacing: 2px;">
+                        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('resetConfirmPassInput', this)" aria-label="Show PIN" style="position: absolute; right: 8px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 16px; padding: 6px;">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="form-btn primary" id="resetSubmitBtn" style="padding: 12px; font-size: 15px; font-weight: 800; margin-top: 4px;">
+                    <i class="fa-solid fa-key"></i> Update PIN
+                </button>
+            </form>
+
+            <!-- SIGNUP FORM -->
+            <form id="signupForm" onsubmit="handleSignupSubmit(event)" style="display: none; flex-direction: column; gap: 12px; margin-top: 14px;">
+                <div class="form-group">
+                    <label for="signupNameInput" style="font-size: 13px; font-weight: 700; color: #1E293B; display: block; margin-bottom: 6px;">
+                        Full name
+                    </label>
+                    <input type="text" id="signupNameInput" name="name" autocomplete="name" class="form-input" placeholder="Your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupMobileInput" style="font-size: 13px; font-weight: 700; color: #1E293B; display: block; margin-bottom: 6px;">
+                        Mobile number
+                    </label>
+                    <div style="display: flex; align-items: center; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; overflow: hidden;">
+                        <span style="padding: 10px 12px; background: #F8FAFC; border-right: 1px solid #CBD5E1; font-weight: 700; color: #475569; font-size: 13px;">+91</span>
+                        <input type="tel" id="signupMobileInput" name="tel-national" autocomplete="tel-national" class="form-input" placeholder="10-digit number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" required style="border: none; box-shadow: none;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPasswordInput" style="font-size: 13px; font-weight: 700; color: #1E293B; display: block; margin-bottom: 6px;">
+                        Create 4-digit PIN
+                    </label>
+                    <div class="password-input-wrap" style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="signupPasswordInput" name="new-password" class="form-input" placeholder="4-digit PIN" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" style="padding-right: 42px; width: 100%; letter-spacing: 2px;">
+                        <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('signupPasswordInput', this)" aria-label="Show PIN" style="position: absolute; right: 8px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 16px; padding: 6px;">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="signupOtpStep" class="form-group" hidden>
+                    <label for="signupOtpInput">SMS code</label>
+                    <input id="signupOtpInput" class="form-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit code">
+                    <button type="button" class="otp-resend" onclick="resendPhoneCode('signup', this)">Resend code</button>
+                </div>
+                <button type="submit" class="form-btn success" id="signupSubmitBtn" style="padding: 12px; font-size: 15px; font-weight: 800; margin-top: 4px;">
+                    Continue <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+
+                
+            </form>
+            <div class="auth-toggle-tabs" aria-label="Account options">
+                <button type="button" class="auth-tab-btn active" id="tabAuthLogin" onclick="switchAuthTab('LOGIN')">Log in</button>
+                <button type="button" class="auth-tab-btn" id="tabAuthSignup" onclick="switchAuthTab('SIGNUP')">Sign up</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. WALLET MODAL -->
+    <div class="modal-overlay" id="walletModalOverlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-wallet text-red"></i> Wallet</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="wallet-balance-box">
+                <span class="bal-label">AVAILABLE BALANCE</span>
+                <h2 class="bal-amount" id="walletBalanceModal">₹0.00</h2>
+                
+            </div>
+            <div class="wallet-action-row" style="margin-top: 14px; display: flex; gap: 10px;">
+                <button class="btn-wallet add" onclick="openAddFundModal()" style="flex: 1; background: linear-gradient(135deg, #059669, #10B981); color: #FFFFFF; font-weight: 800; border: none; padding: 12px; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <i class="fa-solid fa-circle-plus"></i> Deposit
+                </button>
+                <button class="btn-wallet withdraw" onclick="openWithdrawFundModal()" style="flex: 1; background: linear-gradient(135deg, #B71C1C, #DC2626); color: #FFFFFF; font-weight: 800; border: none; padding: 12px; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <i class="fa-solid fa-money-bill-transfer"></i> Withdraw
+                </button>
+            </div>
+            <div class="wallet-menu-links">
+                <button type="button" class="w-link" onclick="openDepositWithdrawHistoryModal()"><i class="fa-solid fa-clock-rotate-left"></i> <span>Transaction History</span> <i class="fa-solid fa-chevron-right arrow"></i></button>
+                <button type="button" class="w-link" onclick="openAddBankDetailsModal()"><i class="fa-solid fa-building-columns"></i> <span>Bank & UPI Settings</span> <i class="fa-solid fa-chevron-right arrow"></i></button>
+                <button type="button" class="w-link" onclick="openAllBidsModal()"><i class="fa-solid fa-receipt"></i> <span>My Placed Bids</span> <i class="fa-solid fa-chevron-right arrow"></i></button>
+                <button type="button" class="w-link" onclick="openGameRatesModal()"><i class="fa-solid fa-star"></i> <span>Game Win Rates</span> <i class="fa-solid fa-chevron-right arrow"></i></button>
+                <button type="button" class="w-link" onclick="openTermsModal()"><i class="fa-solid fa-shield-halved"></i> <span>Platform Rules</span> <i class="fa-solid fa-chevron-right arrow"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ADD FUND MULTI-STEP MODAL (AMOUNT KEYPAD, QR & 1-TAP UPI, VERIFICATION UTR & SCREENSHOT) -->
+    <div class="modal-overlay" id="addFundModalOverlay">
+        <div class="modal-container dep-modal-container" style="max-width: 460px; padding: 0; overflow: hidden; border-radius: 20px; background: #FFFFFF;">
+            
+            <!-- STEP 1: ADD MONEY (AMOUNT + QUICK CHIPS + TOUCH KEYPAD) -->
+            <div id="depositStep1" class="dep-step-content active">
+                <div class="modal-header dep-clean-header">
+                    <div class="dep-header-left">
+                        <div class="dep-header-icon-box blue">
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </div>
+                        <div>
+                            <h2 class="dep-header-title">Add Money</h2>
+                            <span class="dep-header-sub">Add funds securely with UPI</span>
+                        </div>
+                    </div>
+                    <button type="button" aria-label="Close" class="dep-round-close-btn" onclick="closeAddFundModal()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="dep-step-body">
+                    <!-- Balance Bar -->
+                    <div class="dep-wallet-bar">
+                        <span class="dep-wallet-meta">
+                            <i class="fa-regular fa-credit-card"></i> Wallet balance
+                        </span>
+                        <strong id="addFundWalletBal">₹0.00</strong>
+                    </div>
+
+                    <!-- Prominent Hero Amount Display -->
+                    <div class="dep-hero-amount-section">
+                        <span class="dep-eyebrow-label"></span>
+                        <div class="dep-amount-hero-card" onclick="focusDepositAmountInput()">
+                            <span class="dep-currency-symbol">₹</span>
+                            <span id="depDisplayAmount" class="dep-amount-num">500</span>
+                            <span class="dep-amount-caret"></span>
+                            <input type="number" id="depositAmountInput" aria-label="Deposit amount in rupees" inputmode="decimal" step="0.01" value="0" min="100" max="500000" class="dep-hidden-amount-input" oninput="handleDepositAmountInputChange(event)">
+                        </div>
+                        <div class="dep-limits-subrow">
+                            <span id="depMinMaxLimitsText">Minimum ₹100</span>
+                            <span id="depAmountValidationMsg" style="display: none;"><i class="fa-solid fa-check"></i> Valid amount</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Amount Chips -->
+                    <div class="dep-chips-grid">
+                        <button type="button" class="dep-chip-btn" onclick="setDepositAmount(100)">₹100</button>
+                        <button type="button" class="dep-chip-btn active" onclick="setDepositAmount(500)">₹500</button>
+                        <button type="button" class="dep-chip-btn" onclick="setDepositAmount(1000)">₹1,000</button>
+                        <button type="button" class="dep-chip-btn" onclick="setDepositAmount(5000)">₹5,000</button>
+                    </div>
+
+                    <!-- Minimalist 3x4 Touch Keypad -->
+                    <div class="dep-touch-keypad">
+                        <button type="button" class="dep-key" onclick="depKeypadPress('1')">1</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('2')">2</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('3')">3</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('4')">4</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('5')">5</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('6')">6</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('7')">7</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('8')">8</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('9')">9</button>
+                        <button type="button" class="dep-key dep-key-sub" onclick="depKeypadPress('00')">00</button>
+                        <button type="button" class="dep-key" onclick="depKeypadPress('0')">0</button>
+                        <button type="button" class="dep-key dep-key-back" onclick="depKeypadBackspace()" aria-label="Backspace"><i class="fa-solid fa-delete-left"></i></button>
+                    </div>
+
+                    <button type="button" id="depStep1ContinueBtn" class="form-btn success dep-action-main-btn" onclick="goToDepositStep(2)">
+                        <span>Add Money</span>
+                        <span id="depBtnAmountText" style="display: none;">500</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: PAYMENT QR & 1-TAP UPI APP INTENTS -->
+            <div id="depositStep2" class="dep-step-content" style="display: none;">
+                <div class="dep-gateway-topbar">
+                    <button type="button" class="dep-gateway-back-btn" onclick="goToDepositStep(1)" aria-label="Back">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div class="dep-gateway-brand">
+                        <img class="dep-gateway-logo" src="assets/logo.jpg" alt="" width="32" height="32" aria-hidden="true">
+                        <span class="dep-brand-carlo">CARLO</span>
+                        <span class="dep-brand-567">567</span>
+                        <span class="dep-brand-pill">PAY</span>
+                    </div>
+                    <div class="dep-secure-badge">
+                        <span class="dep-secure-dot"></span>
+                        <span>SECURE</span>
+                    </div>
+                </div>
+
+                <div class="dep-step-body dep-gateway-body">
+                    <!-- Modern Order & Live Timer Card -->
+                    <div class="dep-pay-summary-card">
+                        <div class="dep-summary-col">
+                            <span class="dep-summary-label">YOU PAY</span>
+                            <div class="dep-summary-val">
+                                <span class="dep-val-cur">₹</span><span id="depStep2Amount" class="dep-val-int">500</span>
+                            </div>
+                        </div>
+                        <div class="dep-summary-col dep-col-right">
+                            <span class="dep-summary-label">REVIEW IN</span>
+                            <div class="dep-summary-timer">
+                                <span class="dep-timer-dot">●</span>
+                                <strong id="depCountdownTimer">10:00</strong>
+                            </div>
+                        </div>
+                        <div class="dep-summary-footer">
+                            <span>Request ID: <code id="depStep2ReqCode">REQ-</code></span>
+                            <span class="dep-active-pill">● Active</span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 1 Instructions
+                    <div class="dep-step-guide-heading">
+                        <span class="dep-step-indicator">STEP 1</span>
+                        <h3 class="dep-step-headline">Tap one app — once</h3>
+                        <p class="dep-step-subheadline">एक बार दबाएँ, ऐप खुल जाएगा</p>
+                    </div> -->
+
+                    <!-- Direct 1-Tap UPI App Cards (PhonePe & Google Pay) -->
+                    <div id="depDirectUpiOptions" hidden>
+                    <div class="dep-upi-grid-modern">
+                        <a id="depPhonePeLink" href="#" class="dep-upi-modern-card phonepe" onclick="handleDirectUpiClick(event, 'phonepe')">
+                            <div class="dep-modern-app-icon phonepe">
+                                <svg role="img" viewBox="0 0 24 24" width="22" height="22" fill="#FFFFFF" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M10.206 9.941h2.949v4.692c-.402.201-.938.268-1.34.268-1.072 0-1.609-.536-1.609-1.743V9.941z"/>
+                                    <path d="m17.239 8.868a.887.887 0 0 0-.871-.871h-1.609l-3.686-4.222c-.335-.402-.871-.536-1.407-.402l-1.274.401c-.201.067-.268.335-.134.469l4.021 3.82H6.386c-.201 0-.335.134-.335.335v.67c0 .469.402.871.871.871h.938v3.217c0 2.413 1.273 3.82 3.418 3.82.67 0 1.206-.067 1.877-.335v2.145c0 .603.469 1.072 1.072 1.072h.938a.432.432 0 0 0 .402-.402V9.874h1.542c.201 0 .335-.134.335-.335v-.67z"/>
+                                </svg>
+                            </div>
+                            <span class="dep-modern-app-title">PhonePe</span>
+                        </a>
+                        <a id="depGPayLink" href="#" class="dep-upi-modern-card gpay" onclick="handleDirectUpiClick(event, 'gpay')">
+                            <div class="dep-modern-app-icon gpay">
+                                <svg viewBox="0 0 48 48" width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                                </svg>
+                            </div>
+                            <span class="dep-modern-app-title">Google Pay</span>
+                        </a>
+                    </div>
+
+                    <a class="dep-upi-any-link" href="#" id="depAnyUpiLink" onclick="handleDirectUpiClick(event, 'any')">Pay with any UPI app</a>
+                    </div>
+
+                    <p id="depDirectUpiStatus" class="dep-qr-status" role="status" hidden>Direct payments are unavailable. Please contact support.</p>
+                    <div hidden aria-hidden="true"><span id="depositUpiIdDisplay"></span><button id="copyUpiBtn" type="button" disabled tabindex="-1"></button></div>
+
+                    <details class="dep-payment-help">
+                        <summary>Payment declined or money debited?</summary>
+                        <p>A security decline comes from the payment app or bank. This page cannot read the payment app status. Check its history before retrying.</p>
+                        <p>If debited or pending, keep the reference and contact support. If failed with no debit, contact support about the available payment method. Submit a receipt only for a completed payment.</p>
+                        <div class="dep-recovery-actions">
+                            <button type="button" onclick="openDepositWithdrawHistoryModal()">Request history</button>
+                            <button type="button" onclick="openAdminSupport(this)">Contact support</button>
+                        </div>
+                    </details>
+
+                    <!-- Hidden helper for script compatibility -->
+                    <span id="depInstructionsAmount" style="display: none;">500</span>
+
+                    <!-- Submit Verification CTA -->
+                    <button type="button" id="depProceedToVerifyBtn" class="form-btn success dep-action-main-btn" onclick="goToDepositStep(3)">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>I've Paid — Submit UTR Details</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <!-- Bottom Footer Row -->
+                    <div class="dep-gateway-bottom-row">
+                        <span class="dep-footer-note">Keep this page open • पेज बंद न करें</span>
+                        <button type="button" class="dep-footer-cancel-link" onclick="closeAddFundModal()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: SUBMIT VERIFICATION (UTR + OPTIONAL SCREENSHOT) -->
+            <div id="depositStep3" class="dep-step-content" style="display: none;">
+                <div class="modal-header dep-verify-header" style="padding: 14px 18px; border-bottom: 1px solid #F1F5F9; background: #FFFFFF; display: flex; align-items: center; justify-content: space-between;">
+                    <button type="button" class="dep-nav-back-btn" onclick="goToDepositStep(2)" aria-label="Back to payment">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div style="text-align: center;">
+                        <div style="font-size: 16px; font-weight: 800; color: #0F172A;">Submit Verification</div>
+                        <span style="font-size: 11px; color: #64748B; font-weight: 600;">Step 3 of 3</span>
+                    </div>
+                    <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAddFundModal()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="dep-step-body">
+                    <!-- Amount banner -->
+                    <div class="dep-verification-amount" style="background: #F1F5F9; border-radius: 10px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                        <span style="font-size: 12px; color: #475569; font-weight: 600;">Verifying Deposit:</span>
+                        <strong style="font-size: 16px; color: #10B981; font-weight: 800;">₹<span id="depStep3Amount">500.00</span></strong>
+                    </div>
+
+                    <!-- Mandatory UTR Input -->
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label style="font-weight: 800; font-size: 13px; color: #0F172A; display: block; margin-bottom: 6px;">
+                            UPI UTR / Receipt reference <span style="color: #DC2626;">*</span>
+                        </label>
+                        <input type="text" id="utrInput" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" class="form-input dep-utr-input" placeholder="Reference from your payment receipt" maxlength="35" style="font-family: monospace; letter-spacing: 1.5px; font-size: 16px; font-weight: 800; padding: 12px; border: 2px solid #CBD5E1; border-radius: 10px;" oninput="validateUtrInput()" required>
+                        <span style="display: block; font-size: 11px; color: #64748B; margin-top: 4px;">
+                            <i class="fa-solid fa-circle-info" style="color: #3B82F6;"></i> Enter the receipt reference (6–35 letters or digits). A UPI UTR is commonly 12 digits.
+                        </span>
+                    </div>
+
+                    <!-- Optional Screenshot Upload -->
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label style="font-weight: 800; font-size: 13px; color: #0F172A; display: flex; justify-content: space-between; margin-bottom: 6px;">
+                            <span>Payment Screenshot <span style="font-weight: 500; color: #64748B;">(Optional)</span></span>
+                            <span style="font-size: 11px; font-weight: 600; color: #64748B;">Max 5MB</span>
+                        </label>
+
+                        <input type="file" id="depositScreenshotInput" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handleDepositScreenshotSelected(event)">
+
+                        <!-- Dropzone placeholder -->
+                        <div id="depScreenshotDropzone" class="dep-screenshot-dropzone" role="button" tabindex="0" aria-label="Upload payment screenshot" onclick="document.getElementById('depositScreenshotInput').click()" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault();document.getElementById('depositScreenshotInput').click()}">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 24px; color: #0284C7; margin-bottom: 6px;"></i>
+                            <div style="font-size: 12px; font-weight: 700; color: #1E293B;">Tap to upload payment screenshot</div>
+                            <span style="font-size: 11px; color: #64748B;">Supports JPG, PNG, WEBP</span>
+                        </div>
+
+                        <!-- Preview Card (shown when file selected) -->
+                        <div id="depScreenshotPreviewCard" class="dep-screenshot-preview-card" style="display: none;">
+                            <img id="depScreenshotPreviewImg" src="" alt="Screenshot Preview" style="width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid #CBD5E1;">
+                            <div style="flex: 1; min-width: 0;">
+                                <div id="depScreenshotFileName" style="font-size: 12px; font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">proof.jpg</div>
+                                <span id="depScreenshotFileSize" style="font-size: 11px; color: #64748B;">120 KB</span>
+                            </div>
+                            <button type="button" class="btn-remove-screenshot" onclick="removeDepositScreenshot()" title="Remove image">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Warning Advisory -->
+                    <div class="dep-verification-note" style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 10px; padding: 10px 12px; font-size: 11px; color: #991B1B; line-height: 1.4; margin-bottom: 16px;">
+                        <i class="fa-solid fa-circle-info"></i> Check the UTR before submitting. An incorrect reference can delay verification.
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div id="depSubmissionError" class="dep-submission-error" role="alert" hidden>
+                        <p id="depSubmissionErrorText"></p>
+                        <div class="dep-recovery-actions">
+                            <button type="button" onclick="openDepositWithdrawHistoryModal()">Request history</button>
+                            <button type="button" onclick="openAdminSupport(this)">Contact support</button>
+                        </div>
+                    </div>
+                    <button type="button" id="depSubmitVerificationBtn" class="form-btn success" onclick="handleDepositSubmit()" style="width: 100%; padding: 14px; font-size: 15px; font-weight: 800; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Submit for Verification</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 2B. DEPOSIT CONFIRMATION & WHATSAPP NOTIFICATION MODAL -->
+    <div class="modal-overlay" id="depositSuccessModalOverlay">
+        <div class="modal-container" style="max-width: 440px; text-align: center; padding: 24px 20px; border-radius: 18px;">
+            <div style="width: 64px; height: 64px; margin: 0 auto 14px; background: #ECFDF5; border: 2px solid #10B981; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #10B981; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 style="font-size: 20px; font-weight: 900; color: #0F172A; margin-bottom: 4px;">Deposit Submitted!</h3>
+            <div style="margin-bottom: 12px;">
+                <span class="badge-tag only-close" style="font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px;">
+                    <i class="fa-solid fa-clock"></i> PENDING ADMIN VERIFICATION
+                </span>
+            </div>
+            <p style="font-size: 12px; color: #64748B; margin-bottom: 16px; line-height: 1.5;">
+                Your deposit request has been securely recorded. Our team will verify the payment and credit your wallet shortly.
+            </p>
+
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; text-align: left; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px;">
+                    <span style="color: #64748B; font-weight: 600;">Amount:</span>
+                    <strong style="color: #10B981; font-size: 16px; font-weight: 900;" id="depSuccessAmount">₹0.00</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px;">
+                    <span style="color: #64748B; font-weight: 600;">Request ID:</span>
+                    <code style="font-weight: 700; color: #1E293B;" id="depSuccessReqCode">-</code>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px;">
+                    <span style="color: #64748B; font-weight: 600;">UTR Reference:</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <code style="background: #FFFFFF; border: 1px solid #CBD5E1; padding: 3px 8px; border-radius: 6px; font-weight: 700; color: #0F172A; font-family: monospace;" id="depSuccessUtr">-</code>
+                        <button type="button" onclick="copyDepSuccessUtr()" style="background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 11px; font-weight: 700; color: #475569;" title="Copy UTR">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px;">
+                    <span style="color: #64748B; font-weight: 600;">Timestamp:</span>
+                    <span style="color: #334155; font-weight: 700;" id="depSuccessTime">-</span>
+                </div>
+            </div>
+
+            <!-- WhatsApp Instant Notification Button -->
+            <div id="depSuccessWhatsappWrap" style="margin-bottom: 12px;">
+                <a id="depSuccessWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #25D366; color: #FFFFFF; font-weight: 800; font-size: 14px; padding: 13px 18px; border-radius: 12px; text-decoration: none; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35); box-sizing: border-box; transition: transform 0.1s, opacity 0.15s;">
+                    <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i>
+                    <span>Notify Admin on WhatsApp</span>
+                </a>
+                <span id="depSuccessWhatsappHint" style="display: block; font-size: 11px; color: #64748B; margin-top: 6px;">
+                    Tap above to send this UTR receipt directly to the Admin on WhatsApp for instant confirmation.
+                </span>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button type="button" class="form-btn outline" onclick="goToDepositHistoryFromConfirmation()" style="flex: 1; padding: 11px; font-size: 13px; font-weight: 700; border-radius: 10px;">
+                    <i class="fa-solid fa-clock-rotate-left"></i> View History
+                </button>
+                <button type="button" class="form-btn success" onclick="closeDepositSuccessModal()" style="flex: 1; padding: 11px; font-size: 13px; font-weight: 700; border-radius: 10px;">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- 3. WITHDRAW FUND MODAL (UPI & BANK TRANSFER OPTIONS) -->
+    <div class="modal-overlay" id="withdrawFundModalOverlay">
+        <div class="modal-container finance-sheet" style="max-width: 460px; padding: 0; overflow: hidden; border-radius: 20px; background: #FFFFFF;">
+            <div class="modal-header dep-clean-header">
+                <div class="dep-header-left">
+                    <div class="dep-header-icon-box red">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h2 class="dep-header-title">Withdraw Funds</h2>
+                        <span class="dep-header-sub">Direct to Bank or UPI</span>
+                    </div>
+                </div>
+                <button type="button" aria-label="Close" class="dep-round-close-btn" onclick="closeWithdrawFundModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div style="padding: 16px 20px 24px;">
+                <!-- Balance Bar -->
+                <div class="dep-wallet-bar">
+                    <span class="dep-wallet-meta">
+                        <i class="fa-regular fa-credit-card"></i> Available balance
+                    </span>
+                    <strong id="withdrawWalletBal" style="color: #0F172A;">₹0.00</strong>
+                </div>
+
+                <!-- Hero Amount Display -->
+                <div class="dep-hero-amount-section" style="margin-top: 14px;">
+                    <span class="dep-eyebrow-label">YOU WITHDRAW</span>
+                    <div class="withdraw-amount-wrap">
+                        <span class="withdraw-currency-prefix">₹</span>
+                        <input type="number" id="withdrawAmountInput" inputmode="numeric" class="withdraw-amount-hero-input" placeholder="500" value="500" min="500">
+                    </div>
+                    <div class="dep-limits-subrow">
+                        <span>Min ₹500 • Processed within 15–30 mins</span>
+                    </div>
+                </div>
+
+                <!-- Quick Amount Chips -->
+                <div class="dep-chips-grid" style="margin-top: 12px;">
+                    <button type="button" class="dep-chip-btn active" onclick="setWithdrawAmount(500)">₹500</button>
+                    <button type="button" class="dep-chip-btn" onclick="setWithdrawAmount(1000)">₹1,000</button>
+                    <button type="button" class="dep-chip-btn" onclick="setWithdrawAmount(2000)">₹2,000</button>
+                    <button type="button" class="dep-chip-btn" onclick="setWithdrawAmount(5000)">₹5,000</button>
+                </div>
+
+                <!-- Payout Method Tabs -->
+                <div style="margin-top: 16px;">
+                    <span class="dep-section-label-small">PAYOUT METHOD</span>
+                    <div class="withdraw-method-tabs" style="display: flex; gap: 8px; margin-top: 6px;">
+                        <button type="button" class="withdraw-tab-btn active" id="wtabUpi" onclick="switchWithdrawMethod('UPI')" style="flex: 1; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13px; border: 1.5px solid #10B981; background: #ECFDF5; color: #065F46; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-solid fa-mobile-screen"></i> UPI
+                        </button>
+                        <button type="button" class="withdraw-tab-btn" id="wtabBank" onclick="switchWithdrawMethod('BANK')" style="flex: 1; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 13px; border: 1.5px solid #E2E8F0; background: #F8FAFC; color: #64748B; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="fa-solid fa-building-columns"></i> Bank transfer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- UPI Destination Container -->
+                <div id="withdrawUpiContainer" style="margin-top: 14px;">
+                    <label class="ui-field-label" style="font-size: 12px; font-weight: 700; color: #334155;">Receiver UPI ID</label>
+                    <input type="text" id="withdrawUpiInput" class="form-input" placeholder="e.g. name@upi" style="margin-top: 6px; border-radius: 10px;">
+                </div>
+
+                <!-- Bank Destination Container -->
+                <div id="withdrawBankContainer" style="display: none; margin-top: 14px; flex-direction: column; gap: 10px;">
+                    <div class="form-group">
+                        <label class="ui-field-label" style="font-size: 12px; font-weight: 700; color: #334155;">Bank name</label>
+                        <input type="text" id="wBankNameInput" class="form-input" placeholder="Bank name" style="border-radius: 10px;">
+                    </div>
+                    <div class="form-group">
+                        <label class="ui-field-label" style="font-size: 12px; font-weight: 700; color: #334155;">Account holder name</label>
+                        <input type="text" id="wBankHolderInput" class="form-input" placeholder="Account holder name" style="border-radius: 10px;">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group">
+                            <label class="ui-field-label" style="font-size: 12px; font-weight: 700; color: #334155;">Account number</label>
+                            <input type="text" id="wBankAccInput" class="form-input" placeholder="Account no." style="border-radius: 10px;">
+                        </div>
+                        <div class="form-group">
+                            <label class="ui-field-label" style="font-size: 12px; font-weight: 700; color: #334155;">IFSC code</label>
+                            <input type="text" id="wBankIfscInput" class="form-input" placeholder="IFSC code" style="border-radius: 10px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dep-secure-notice" style="margin-top: 14px;">
+                    <i class="fa-solid fa-shield-halved" style="color: #10B981;"></i> Min withdrawal ₹500. Direct IMPS / UPI payout.
+                </div>
+
+                <button type="button" id="withdrawSubmitBtn" class="form-btn primary dep-action-main-btn" onclick="handleWithdrawSubmit()" style="margin-top: 16px; width: 100%;">
+                    <i class="fa-solid fa-paper-plane"></i> Submit withdrawal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. BANK DETAILS MODAL -->
+    <div class="modal-overlay" id="addBankDetailsModalOverlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-building-columns text-red"></i> Bank & UPI settings</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="bankDetailsPreviewCard" style="display: none; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 13px;">
+                <strong id="previewBankName" style="color: #1E293B; font-size: 14px;">--</strong>
+                <div id="previewAccHolder" style="color: #64748B; margin-top: 4px;">--</div>
+                <div id="previewAccNum" style="color: #0F172A; font-weight: 700; margin-top: 2px;">--</div>
+                <div id="previewIfsc" style="color: #B71C1C; font-weight: 800; margin-top: 2px;">--</div>
+            </div>
+            <form onsubmit="handleBankDetailsSubmit(event)" style="display: flex; flex-direction: column; gap: 10px;">
+                <label class="ui-field-label" for="bankNameInput">Bank name</label><input type="text" id="bankNameInput" name="bank_name" autocomplete="organization" class="form-input" placeholder="Bank name" required>
+                <label class="ui-field-label" for="bankHolderName">Account holder name</label><input type="text" id="bankHolderName" name="account_holder" autocomplete="name" class="form-input" placeholder="Account holder name" required>
+                <label class="ui-field-label" for="bankAccNumInput">Account number</label><input type="text" id="bankAccNumInput" name="account_number" autocomplete="off" inputmode="numeric" class="form-input" placeholder="Account number" required>
+                <label class="ui-field-label" for="bankAccNumConfirm">Confirm account number</label><input type="text" id="bankAccNumConfirm" name="confirm_account_number" autocomplete="off" inputmode="numeric" class="form-input" placeholder="Confirm account number" required>
+                <label class="ui-field-label" for="bankIfscInput">IFSC code</label><input type="text" id="bankIfscInput" name="ifsc" autocomplete="off" spellcheck="false" class="form-input" placeholder="IFSC code" required>
+                <label class="ui-field-label" for="bankUpiInput">UPI ID (optional)</label><input type="text" id="bankUpiInput" name="upi_id" autocomplete="off" spellcheck="false" class="form-input" placeholder="e.g. name@upi">
+                <p class="ui-field-help">Save only details you want stored securely in your account. Saving does not verify account ownership.</p>
+                <button type="submit" class="form-btn success" style="margin-top: 8px;"><i class="fa-solid fa-floppy-disk"></i> Save bank details</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. DEPOSIT / WITHDRAW HISTORY MODAL -->
+    <div class="modal-overlay" id="depositWithdrawHistoryModalOverlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-clock-rotate-left text-red"></i> Transaction History</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeDepositWithdrawHistoryModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="history-filter-tabs">
+                <button class="history-filter-btn active" id="histFilterAll" onclick="filterHistory('ALL')">All</button>
+                <button class="history-filter-btn" id="histFilterDep" onclick="filterHistory('DEPOSIT')">Deposits</button>
+                <button class="history-filter-btn" id="histFilterWth" onclick="filterHistory('WITHDRAW')">Withdrawals</button>
+            </div>
+            <div id="depositWithdrawHistoryContainer" class="history-list-box" style="margin-top: 14px; max-height: 400px; overflow-y: auto;">
+                <!-- Populated via app.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. MARKET GAMES SELECTOR MODAL -->
+    <div class="modal-overlay" id="marketGamesModalOverlay">
+        <div class="modal-container market-games-modal-container">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="marketGamesMarketName">KALYAN</div>
+                    <span id="marketGamesMarketTimings" style="font-size: 12px; color: #64748B;">04:15 PM - 06:15 PM</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="user-pts-pill" id="marketGamesUserBal">₹0.00</span>
+                    <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <!-- Game Category Filter Tabs (Always fixed & fully visible below header) -->
+            <p class="game-picker-label sr-only">Choose a game</p>
+            <div class="game-category-tabs" id="marketGameCategoryTabs" role="group" aria-label="Filter game types">
+                <button type="button" class="game-cat-tab active" data-cat="all" aria-pressed="true" aria-controls="marketGamesCardsGrid" onclick="filterMarketGamesByType('all', this)">All</button>
+                <button type="button" class="game-cat-tab" data-cat="core" aria-pressed="false" aria-controls="marketGamesCardsGrid" onclick="filterMarketGamesByType('core', this)">Popular</button>
+                <button type="button" class="game-cat-tab" data-cat="panna" aria-pressed="false" aria-controls="marketGamesCardsGrid" onclick="filterMarketGamesByType('panna', this)">Panna</button>
+                <button type="button" class="game-cat-tab" data-cat="sangam" aria-pressed="false" aria-controls="marketGamesCardsGrid" onclick="filterMarketGamesByType('sangam', this)">Sangam</button>
+                <button type="button" class="game-cat-tab" data-cat="bulk" aria-pressed="false" aria-controls="marketGamesCardsGrid" onclick="filterMarketGamesByType('bulk', this)">Bulk</button>
+            </div>
+            <div class="games-grid-cards" id="marketGamesCardsGrid" role="group" aria-label="Available games">
+                <!-- Populated via app.js -->
+            </div>
+            <div class="market-games-bottom-wrapper">
+                <button type="button" class="bid-back-secondary-btn" onclick="closeMarketGamesModal()" title="Back to All Markets">
+                    <span class="btn-arrow-icon">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </span>
+                    <span class="btn-text">Back to All Markets</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. BIDDING SCREEN MODAL -->
+    <div class="modal-overlay" id="bidModalOverlay">
+        <div class="modal-container bidding-modal-container">
+            <input type="hidden" id="biddingSessionSelect" value="CLOSE">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="biddingScreenTitle">Place Bid</div>
+                    <div class="bidding-session-badge-wrap" style="margin-top: 2px;">
+                        <span id="biddingSessionDisplay" class="bidding-session-badge open">Session: OPEN</span>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="user-pts-pill" id="biddingUserBalDisplay">₹0.00</span>
+                    <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="bidding-scroll-body">
+                <div class="bidding-date-strip">
+                    <div class="date-strip-lbl">
+                        <i class="fa-solid fa-calendar-day"></i>
+                        <span>Date:</span>
+                    </div>
+                    <input type="date" id="biddingDateInput" class="bidding-date-input">
+                </div>
+                <div id="bidRuleNoticeBox" class="bidding-rule-alert success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="bidRuleNoticeText">● Betting is Open for this market session.</span>
+                </div>
+                <div id="dynamicGameContentArea">
+                    <!-- Dynamically injected per game type -->
+                </div>
+            </div>
+            <div class="bidding-footer">
+                <div class="bidding-totals-display">
+                    <span class="totals-item">Total Bids: <strong id="biddingTotalBids">0</strong></span>
+                    <span class="totals-divider">|</span>
+                    <span class="totals-item">Total: <strong id="biddingTotalAmount" class="totals-amount">₹0.00</strong></span>
+                </div>
+                <button type="button" class="btn-review-submit" id="biddingPlaceBetBtn" onclick="openEntryReviewModal()">
+                    <i class="fa-solid fa-clipboard-check"></i> Review & Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7B. ENTRY REVIEW & CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="entryReviewModalOverlay" style="z-index: 100000 !important;">
+        <div class="modal-container" style="max-width: 520px;">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title"><i class="fa-solid fa-clipboard-check text-green"></i> Review Your Entry</div>
+                    <span id="reviewMarketBadge" style="font-size: 12px; color: #64748B; font-weight: 700;">Market: KALYAN</span>
+                </div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeEntryReviewModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="review-modal-body" style="padding-top: 10px;">
+                <!-- Market & Game Type Header Card -->
+                <div class="review-summary-card">
+                    <div class="review-meta-item">
+                        <span class="review-meta-lbl">Market</span>
+                        <strong class="review-meta-val" id="reviewMarketNameText">KALYAN</strong>
+                    </div>
+                    <div class="review-meta-item">
+                        <span class="review-meta-lbl">Game Type</span>
+                        <strong class="review-meta-val" id="reviewGameTypeText">Single Digit</strong>
+                    </div>
+                    <div class="review-meta-item">
+                        <span class="review-meta-lbl">Session</span>
+                        <span class="review-meta-val badge-session" id="reviewSessionText">OPEN</span>
+                    </div>
+                </div>
+
+                <!-- Selections List -->
+                <div class="review-selections-section">
+                    <div class="review-section-title">
+                        <span>Selected Entries (<span id="reviewEntriesCount">0</span>)</span>
+                        <span style="font-size: 11px; color: #64748B;">INR (₹)</span>
+                    </div>
+                    <div class="review-items-list" id="reviewItemsContainer">
+                        <!-- Populated dynamically via app.js -->
+                    </div>
+                </div>
+
+                <!-- Account Balance & Amount Impact -->
+                <div class="review-balance-card">
+                    <div class="review-balance-row">
+                        <span>Total Required Amount:</span>
+                        <strong class="text-red" id="reviewTotalRequiredText">₹0.00</strong>
+                    </div>
+                    <div class="review-balance-row">
+                        <span>Available Cash Balance:</span>
+                        <span id="reviewAvailableBalText">₹0.00</span>
+                    </div>
+                    <div class="review-balance-row remaining-row">
+                        <span>Expected Remaining Balance:</span>
+                        <strong class="text-green" id="reviewRemainingBalText">₹0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Official Confirmation Note -->
+                <div class="review-disclaimer-box">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>Official market entries are final upon confirmation and settled immediately after declared market results.</span>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="review-actions-row">
+                    <button type="button" class="btn-review-back" onclick="closeEntryReviewModal()">
+                        <i class="fa-solid fa-arrow-left"></i> Edit Selections
+                    </button>
+                    <button type="button" class="btn-review-confirm" id="btnConfirmAndSubmitEntry" onclick="confirmAndExecuteEntry()">
+                        <i class="fa-solid fa-check"></i> <span id="confirmBtnLabel">Confirm & Submit</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. CHART TYPE SELECTOR MODAL -->
+    <div class="modal-overlay" id="chartTypeModalOverlay">
+        <div class="modal-container" style="max-width: 420px; text-align: center;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-chart-line text-red"></i> Choose chart</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <h3 id="chartTypeModalMarketName" style="color: #B71C1C; margin: 12px 0 18px 0; font-size: 20px;">MARKET</h3>
+            <div style="display: flex; gap: 12px;" id="chartTypeModalBtns">
+                <button id="modalSelectPanelBtn" class="btn-action-primary" style="flex: 1; padding: 14px; font-weight: 800; font-size: 15px; background: #B71C1C; color: #FFFFFF; border: none; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="selectChartModeFromModal('PANEL')">
+                    <i class="fa-solid fa-table-cells"></i> Panel Chart
+                </button>
+                <button id="modalSelectJodiBtn" class="btn-action-outline" style="flex: 1; padding: 14px; font-weight: 800; font-size: 15px; background: #FFFFFF; color: #B71C1C; border: 1.5px solid #B71C1C; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="selectChartModeFromModal('JODI')">
+                    <i class="fa-solid fa-hashtag"></i> Jodi Chart
+                </button>
+            </div>
+            <div id="chartTypeModalNotice" style="display: none; margin-top: 14px; padding: 10px; background: #F1F5F9; border-radius: 8px; font-size: 12.5px; color: #64748B;"></div>
+        </div>
+    </div>
+
+    <!-- 9. LIVE CHART VIEWER MODAL -->
+    <div class="modal-overlay" id="chartModalOverlay">
+        <div class="modal-container" style="max-width: 900px; max-height: 90vh;">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title" id="chartMarketTitle">KALYAN CHART</div>
+                    <span style="font-size: 12px; color: #64748B;">Historical Results Log</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="form-btn outline small" id="togglePanelChartBtn" onclick="switchChartDisplayMode('PANEL')" style="padding: 6px 14px; font-size: 12px;">Panel</button>
+                    <button class="form-btn outline small" id="toggleJodiChartBtn" onclick="switchChartDisplayMode('JODI')" style="padding: 6px 14px; font-size: 12px;">Jodi</button>
+                    <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="chartRenderContainer" style="overflow-x: auto; max-height: 70vh; padding: 10px 0;">
+                <!-- Table loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. ALL CHARTS LIST MODAL -->
+    <div class="modal-overlay" id="chartsModalOverlay">
+        <div class="modal-container" style="max-width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-chart-line text-red"></i> Market charts</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <label class="sr-only" for="chartDirectorySearch">Find a market chart</label><input type="search" id="chartDirectorySearch" class="form-input" placeholder="Find a market" autocomplete="off"><div id="chartDirectoryEmpty" class="ui-empty" hidden>No matching markets.</div>
+            <div id="pannaChartsListContainer" style="display: grid; grid-template-columns: 1fr; gap: 10px; max-height: 400px; overflow-y: auto;">
+                <!-- Populated via app.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 11. WIN RATES MODAL -->
+    <div class="modal-overlay" id="gameRatesModalOverlay">
+        <div class="modal-container" style="max-width: 480px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-star text-red"></i> Game Win Rates</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="game-rates-modern-grid">
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-dice-one"></i></span>
+                        <span class="game-rate-name">Single Digit</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateSD">10 ka 95</span>
+                </div>
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-dice"></i></span>
+                        <span class="game-rate-name">Jodi Digit</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateJD">10 ka 950</span>
+                </div>
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-shapes"></i></span>
+                        <span class="game-rate-name">Red Bracket</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateRB">10 ka 950</span>
+                </div>
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-layer-group"></i></span>
+                        <span class="game-rate-name">Single Panna</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateSP">10 ka 1450</span>
+                </div>
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-clone"></i></span>
+                        <span class="game-rate-name">Double Panna</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateDP">10 ka 2900</span>
+                </div>
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-cubes"></i></span>
+                        <span class="game-rate-name">Triple Panna</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateTP">10 ka 7000</span>
+                </div>
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-gem"></i></span>
+                        <span class="game-rate-name">Half Sangam</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateHS">10 ka 10000</span>
+                </div>
+                <div class="game-rate-card">
+                    <div class="game-rate-info">
+                        <span class="game-rate-icon"><i class="fa-solid fa-crown"></i></span>
+                        <span class="game-rate-name">Full Sangam</span>
+                    </div>
+                    <span class="game-rate-pill" id="userRateFS">10 ka 100000</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 12. TERMS & RULES MODAL -->
+    <div class="modal-overlay" id="termsModalOverlay">
+        <div class="modal-container" style="max-width: 500px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-file-contract text-red"></i> Rules & Fair Play Notice</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="userNoticeText" style="padding: 12px; background: #ECFDF5; border-radius: 8px; color: #065F46; font-size: 13px; margin: 12px 0; font-weight: 700;">
+                ● 100% Verified Gameplay with Instant Declarations & Fast Payouts!
+            </div>
+            <ul id="userTermsBulletsContainer" style="font-size: 13px; line-height: 1.6; color: #475569; padding-left: 20px;">
+                <li>All bidding is conducted using your verified wallet balance.</li>
+                <li>Deposits require a valid 12-digit UPI UTR number and are credited once verified by admin.</li>
+                <li>Minimum withdrawal limit is ₹500 to your verified UPI ID or Bank Account.</li>
+                <li>Results are settled strictly according to official market open and close timings.</li>
+                <li id="termsReferralRuleItem" style="display: none;">Invite friends with your Referral Code to earn ₹10 bonus on their registration.</li>
+                <li>Admin decision is authoritative and final regarding market result declarations.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 13. ALL BIDS MODAL -->
+    <div class="modal-overlay" id="allBidsModalOverlay">
+        <div class="modal-container" style="max-width: 580px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-receipt text-red"></i> My Placed Bids & Results</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <!-- Bids Filter Bar -->
+            <div class="bids-history-toolbar" style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;">
+                <div class="bids-status-pills" id="bidsStatusPills" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button type="button" class="bid-filter-chip active" data-status="ALL" onclick="filterUserBids('ALL', this)">All</button>
+                    <button type="button" class="bid-filter-chip" data-status="PENDING" onclick="filterUserBids('PENDING', this)">Pending</button>
+                    <button type="button" class="bid-filter-chip" data-status="WON" onclick="filterUserBids('WON', this)">Won</button>
+                    <button type="button" class="bid-filter-chip" data-status="LOST" onclick="filterUserBids('LOST', this)">Lost</button>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <select id="bidsMarketFilterSelect" class="form-select" aria-label="Filter bids by market" style="padding: 5px 10px; font-size: 12px; border-radius: 8px; border: 1px solid #CBD5E1; color: #334155;" onchange="handleBidsMarketFilter(this.value)">
+                        <option value="ALL">All Markets</option>
+                    </select>
+                    <button type="button" class="refresh-bids-btn" onclick="openAllBidsModal()" title="Refresh bids" aria-label="Refresh bids" style="background: transparent; border: 1px solid #CBD5E1; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer;">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="allUserBidsListContainer" style="margin-top: 14px; max-height: 440px; overflow-y: auto;">
+                <!-- Populated via app.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 14. NOTIFICATIONS MODAL -->
+    <div class="modal-overlay" id="notificationsModalOverlay">
+        <div class="modal-container" style="max-width: 440px;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-bell text-red"></i> Notifications</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="announcementsModalBody" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-height: 400px; overflow-y: auto;">
+                <div style="padding: 16px; background: #F8FAFC; border-radius: 12px;">
+                    <strong style="color: #0F172A; font-size: 14px;">🎉 Welcome to CARLO 567 !</strong>
+                    <p style="color: #64748B; font-size: 13px; margin-top: 6px;">
+                        Play on verified markets with instant result declaration. Fast deposits and automatic withdrawal payouts.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 15. PROFILE MODAL -->
+    <div class="modal-overlay" id="profileModalOverlay">
+        <div class="modal-container" style="max-width: 420px; text-align: center;">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-user-circle text-red"></i> My profile</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="profile-identity" style="margin: 16px 0;">
+                <div class="profile-avatar" style="width: 70px; height: 70px; border-radius: 50%; background: #FEE2E2; color: #B71C1C; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto;">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="profile-identity-copy">
+                <h3 id="profileNameDisplay" style="margin-top: 10px; color: #0F172A;">Guest Player</h3>
+                <span id="profilePhoneDisplay" style="color: #64748B; font-size: 13px;">Login to view account</span>
+                </div>
+            </div>
+            <div style="background: #F8FAFC; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; text-align: left;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span>Member Status:</span> <strong id="profileStatusDisplay" style="color: #10B981;">Active</strong></div>
+                <div id="profileReferralRow" style="display: none; justify-content: space-between; margin-bottom: 6px;"><span>Referral Code:</span> <strong id="profileRefDisplay">--</strong></div>
+                <div style="display: flex; justify-content: space-between;"><span>Wallet Balance:</span> <strong id="profileBalanceDisplay" style="color: #27AE60;">₹0.00</strong></div>
+            </div>
+            <div class="profile-quick-links">
+                <button type="button" onclick="openPinChangeModal()">Change PIN <span aria-hidden="true">&#8250;</span></button>
+                <button type="button" onclick="openWalletModal()">Wallet <span aria-hidden="true">&#8250;</span></button>
+                <button type="button" onclick="openDepositWithdrawHistoryModal()">Transactions <span aria-hidden="true">&#8250;</span></button>
+                <button type="button" onclick="openAddBankDetailsModal()">Bank & UPI <span aria-hidden="true">&#8250;</span></button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button type="button" class="btn-action-outline" id="profileLogoutBtn" onclick="handleLogout()" style="padding: 10px; font-weight: 800; color: #EF4444; border: 1.5px solid #FCA5A5; background: #FEF2F2; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Log out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 16. BONUS & REFERRAL MODAL (₹10 REFERRAL REWARD) -->
+    <div class="modal-overlay" id="bonusModalOverlay">
+        <div class="modal-container referral-page-container">
+            <div class="modal-header">
+                <div class="modal-title"><i class="fa-solid fa-gift text-red"></i> Refer & Earn</div>
+                <button type="button" aria-label="Close" class="modal-close-btn" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="referralPageStatus" class="referral-page-status" role="status" aria-live="polite">Loading referral details...</p>
+            <section id="accountReferral" class="referral-card" hidden aria-label="Refer and earn">
+                <span class="referral-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
+                <h2>Invite friends. Earn rewards.</h2>
+                <strong id="refRewardPill" class="referral-reward"></strong>
+                <p id="accountReferralHelp"></p>
+                <div class="referral-code"><span>Your referral code</span><strong id="accountReferralCodeDisplay"></strong></div>
+                <label class="sr-only" for="accountReferralUrl">Your referral link</label>
+                <input id="accountReferralUrl" type="url" readonly aria-label="Your referral link">
+                <div class="referral-actions">
+                    <button type="button" class="btn btn-primary" onclick="copyAccountReferral()"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy link</button>
+                    <button type="button" class="btn btn-outline" onclick="shareAccountReferral()"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share</button>
+                </div>
+                <small>Rewards are credited after a verified signup. Your friend must register using your link.</small>
+            </section>
+        </div>
+    </div>
+
+
+    <!-- 17. FULL SCREEN CHART VIEWER (100dvh, Edge-to-Edge Native Viewer) -->
+    <div id="fullScreenChartOverlay" class="fullscreen-chart-overlay" style="display: none;">
+        <div class="fschart-header">
+            <div class="fschart-title-box">
+                <button type="button" class="fschart-back-btn" onclick="closeFullScreenChart()" title="Close Chart (Esc)" aria-label="Close chart">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h3 id="fsChartMarketTitle" class="fschart-market-title">KALYAN</h3>
+                    <span id="fsChartSubtitle" class="fschart-subtitle">Official Panel Chart</span>
+                </div>
+            </div>
+            <div class="fschart-controls">
+                <div class="fschart-type-toggle">
+                    <button type="button" class="fschart-btn active" id="fsTogglePanelBtn" onclick="switchFullScreenChartMode('PANEL')">Panel</button>
+                    <button type="button" class="fschart-btn" id="fsToggleJodiBtn" onclick="switchFullScreenChartMode('JODI')">Jodi</button>
+                </div>
+                <button type="button" class="fschart-tool-btn" onclick="reloadFullScreenChart()" title="Reload Chart">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button type="button" class="fschart-tool-btn" id="fsOpenExternalBtn" onclick="openChartInNewTab()" title="Open in New Tab">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </button>
+                <button type="button" class="fschart-close-btn" onclick="closeFullScreenChart()" title="Close (Esc)">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="fschart-body" id="fsChartBody">
+            <div class="fschart-loader" id="fsChartLoader">
+                <div class="fschart-spinner"></div>
+                <span id="fsChartLoaderText">Loading Official Chart...</span>
+            </div>
+            <div class="fschart-blocked-card" id="fsChartBlockedFallback" style="display: none;">
+                <div class="fallback-icon-wrap" id="fsChartFallbackIcon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h4 id="fsChartFallbackTitle">Secure External Chart</h4>
+                <p id="fsChartFallbackDesc">This chart cannot load here. Open it in a new tab or try again.</p>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button type="button" class="fschart-fallback-retry-btn" id="fsChartFallbackRetryBtn" onclick="reloadFullScreenChart()" style="padding: 12px 18px; border-radius: 8px; background: #1E293B; border: 1px solid #334155; color: #F1F5F9; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-rotate-right"></i> Retry
+                    </button>
+                    <button type="button" class="fschart-fallback-open-btn" id="fsChartFallbackOpenBtn" onclick="openChartInNewTab()">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Official Chart in Secure Tab
+                    </button>
+                </div>
+            </div>
+            <iframe id="fsChartIframe" title="Market chart" class="fschart-iframe" src="about:blank" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <!-- JavaScript Engines (MSG91 OTP Web SDK & Lightweight Payload) -->
+    <div id="pinChangeOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pinChangeTitle">
+        <div class="modal-container" style="max-width:420px;">
+            <div class="modal-header"><h2 id="pinChangeTitle">Change PIN</h2><button type="button" class="header-icon-btn" onclick="closePinChangeModal()" aria-label="Close">&#215;</button></div>
+            <form id="pinChangeForm" onsubmit="submitPinChange(event)" class="account-pin-form">
+                <label>Current PIN or password<input name="current_password" type="password" autocomplete="current-password" maxlength="72" required class="form-input"></label>
+                <label>New PIN<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="new-password" required class="form-input"></label>
+                <label>Confirm PIN<input name="confirm_pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="new-password" required class="form-input"></label>
+                <p id="pinChangeStatus" role="status"></p><button type="submit" class="form-btn primary">Update PIN</button>
+            </form>
+        </div>
+    </div>
+    <link rel="stylesheet" href="css/app_unlock.css?v=2">
+    <script src="js/auth_pin.js?v=1" defer></script>
+    <script src="js/app_unlock.js?v=2" defer></script>
+    <script src="js/public-settings.js?v=1.0" defer></script>
+    <script src="js/app.js?v=10.8" defer></script>
+    <script src="js/account_features.js?v=1.5" defer></script>
+    <script src="js/interface.js?v=5.7" defer></script>
+    <script src="js/withdrawals.js?v=1.4" defer></script>
+    <script src="js/pages.js?v=1.7" defer></script>
+    <script src="js/notifications.js?v=1.4" defer></script>
+</body>
+</html>

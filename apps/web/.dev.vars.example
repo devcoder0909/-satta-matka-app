@@ -1,0 +1,7 @@
+# Copy to apps/web/.dev.vars for local Wrangler / Vite development (never commit .dev.vars)
+JWT_SECRET=dev-local-jwt-secret-change-in-production-32chars
+DATA_ENCRYPTION_KEY=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+DEMO_ADMIN_PASSWORD=MatkaAdmin@2026
+# Optional real SMS OTP / Firebase Push secrets (leave empty for Demo Mode)
+MSG91_AUTHKEY=
+FCM_SERVICE_ACCOUNT_JSON=

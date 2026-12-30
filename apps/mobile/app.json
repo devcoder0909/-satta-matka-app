@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Matka King",
+    "slug": "matka-king",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "matkaking",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "backgroundColor": "#131314",
+    "splash": {
+      "backgroundColor": "#131314",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "com.matkaking.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#131314"
+      },
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Matka King to unlock with biometrics."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Matka King to attach deposit payment receipts."
+        }
+      ],
+      "expo-notifications"
+    ],
+    "extra": {
+      "apiUrl": "http://10.0.2.2:5173"
+    }
+  }
+}

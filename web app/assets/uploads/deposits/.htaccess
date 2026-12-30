@@ -1,0 +1,18 @@
+# Disable script execution in deposit screenshots upload folder
+<FilesMatch "(?i)\.(php|phtml|php3|php4|php5|php7|phps|phar|sh|pl|py|cgi|asp|aspx|exe|dll|jsp)$">
+    Require all denied
+</FilesMatch>
+
+# Only allow safe image file types
+<FilesMatch "(?i)\.(jpg|jpeg|png|webp|gif)$">
+    Require all granted
+</FilesMatch>
+
+Options -ExecCGI -Indexes
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+
