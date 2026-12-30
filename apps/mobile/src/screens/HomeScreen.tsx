@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -26,6 +27,7 @@ import {
   Moon,
   Play,
   ReceiptText,
+  RefreshCw,
   Search,
   ShieldCheck,
   Sun,
@@ -33,6 +35,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { BRAND_TOKENS } from '@matka-king/shared';
+import { getBaseUrl } from '../api/client';
 import { AppSelectField, Card, MarketCardSkeleton, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
@@ -56,6 +59,15 @@ export function HomeScreen({ navigation }: { navigation: any }) {
   const [showAllOpenGrid, setShowAllOpenGrid] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  const logoUrl = useMemo(() => {
+    const raw = bootstrap?.brand.logoUrl;
+    if (!raw || logoFailed) return null;
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return `${getBaseUrl()}${raw.startsWith('/') ? raw : `/${raw}`}`;
+  }, [bootstrap?.brand.logoUrl, logoFailed]);
 
   const runningMarkets = useMemo(
     () => markets.filter((m) => m.status === 'running' && (m.availability.openAllowed || m.availability.closeAllowed)),
@@ -77,11 +89,17 @@ export function HomeScreen({ navigation }: { navigation: any }) {
     });
   }, [markets, filterCat, search]);
 
-  async function onRefresh() {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refreshMarkets().catch(() => {}), refreshProfile().catch(() => {})]);
-    setRefreshing(false);
-  }
+    setLoadError(false);
+    try {
+      await Promise.all([refreshMarkets(), refreshProfile().catch(() => {})]);
+    } catch {
+      if (markets.length === 0) setLoadError(true);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [markets.length, refreshMarkets, refreshProfile]);
 
   function openMarket(item: MarketItem) {
     if (!user) {
@@ -126,12 +144,20 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           <View style={[styles.gpayBanner, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
             <View style={styles.walletTopRow}>
               <View style={styles.brandChip}>
-                <View style={styles.fourDots}>
-                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayBlue }]} />
-                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayRed }]} />
-                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayYellow }]} />
-                  <View style={[styles.dotBrand, { backgroundColor: colors.gpayGreen }]} />
-                </View>
+                {logoUrl ? (
+                  <Image
+                    source={{ uri: logoUrl }}
+                    onError={() => setLogoFailed(true)}
+                    style={styles.brandLogoImg}
+                  />
+                ) : (
+                  <View style={styles.fourDots}>
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayBlue }]} />
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayRed }]} />
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayYellow }]} />
+                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayGreen }]} />
+                  </View>
+                )}
                 <Text style={[styles.brandChipTxt, { color: colors.inkBody }]}>{brandTitle}</Text>
                 <BadgeCheck color={colors.accentBlue} size={15} />
               </View>
@@ -192,34 +218,48 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                   <Text style={[styles.spotlightCtaTxt, { color: colors.onPrimary }]}>Sign in / Sign up</Text>
                 </Pressable>
               </View>
-              <View style={[styles.guestEmblem, { backgroundColor: colors.primarySoft }]}>
-                <Crown color={colors.onPrimarySoft} size={30} />
+              <View style={[styles.guestEmblem, { backgroundColor: colors.primarySoft, overflow: 'hidden' }]}>
+                {logoUrl ? (
+                  <Image
+                    source={{ uri: logoUrl }}
+                    onError={() => setLogoFailed(true)}
+                    style={styles.guestLogoImg}
+                  />
+                ) : (
+                  <Crown color={colors.onPrimarySoft} size={30} />
+                )}
               </View>
             </View>
           </View>
         )}
 
-        {/* GPay 4x2 Quick Action Grid (8 core triggers) */}
+        {/* Premium GPay 4x2 Quick Action Grid (Multi-tonal M3 Squircles) */}
         <View style={styles.quickGrid8}>
           {[
-            { label: 'Add\nmoney', icon: ArrowDownLeft, onPress: () => navigation.navigate(user ? 'Deposit' : 'Auth') },
-            { label: 'Withdraw\nfunds', icon: ArrowUpRight, onPress: () => navigation.navigate(user ? 'Withdraw' : 'Auth') },
-            { label: 'Play\nmarket', icon: Dice2, onPress: handleQuickPlayFirst },
-            { label: 'Panel\ncharts', icon: LineChart, onPress: () => navigation.navigate('ChartsTab') },
-            { label: 'My\nactivity', icon: ReceiptText, onPress: () => navigation.navigate('BidsTab') },
-            { label: 'Bank &\nUPI', icon: Building2, onPress: () => navigation.navigate(user ? 'BankDetails' : 'Auth') },
-            { label: 'Game\nrates', icon: Trophy, onPress: () => navigation.navigate('WinRates') },
-            { label: 'MPIN &\nsecurity', icon: ShieldCheck, onPress: () => navigation.navigate(user ? 'ChangeMpin' : 'Auth') },
+            { label: 'Add\nmoney', icon: ArrowDownLeft, bg: '#0F3820', border: '#1E5B37', fg: '#6DD58C', onPress: () => navigation.navigate(user ? 'Deposit' : 'Auth') },
+            { label: 'Withdraw\nfunds', icon: ArrowUpRight, bg: '#0842A0', border: '#1B5FC7', fg: '#D3E3FD', onPress: () => navigation.navigate(user ? 'Withdraw' : 'Auth') },
+            { label: 'Play\nmarket', icon: Dice2, bg: '#2C2147', border: '#4A3A73', fg: '#D0BCFF', onPress: handleQuickPlayFirst },
+            { label: 'Panel\ncharts', icon: LineChart, bg: '#1D3648', border: '#2E5570', fg: '#A8C7FA', onPress: () => navigation.navigate('ChartsTab') },
+            { label: 'My\nactivity', icon: ReceiptText, bg: '#1A3A3A', border: '#295C5C', fg: '#80DEEA', onPress: () => navigation.navigate('BidsTab') },
+            { label: 'Bank &\nUPI', icon: Building2, bg: '#282A2C', border: '#444746', fg: '#E3E3E3', onPress: () => navigation.navigate(user ? 'BankDetails' : 'Auth') },
+            { label: 'Game\nrates', icon: Trophy, bg: '#3A2C0F', border: '#614A19', fg: '#FDD663', onPress: () => navigation.navigate('WinRates') },
+            { label: 'MPIN &\nsecurity', icon: ShieldCheck, bg: '#410E0B', border: '#69211C', fg: '#F2B8B5', onPress: () => navigation.navigate(user ? 'ChangeMpin' : 'Auth') },
           ].map((item) => {
             const Icon = item.icon;
             return (
               <Pressable
                 key={item.label}
-                onPress={item.onPress}
-                style={({ pressed }) => [styles.quickCell, { opacity: pressed ? 0.72 : 1 }]}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  item.onPress();
+                }}
+                style={({ pressed }) => [
+                  styles.quickCell,
+                  { transform: [{ scale: pressed ? 0.93 : 1 }], opacity: pressed ? 0.85 : 1 },
+                ]}
               >
-                <View style={[styles.quickCircle, { backgroundColor: colors.cardElevated }]}>
-                  <Icon color={colors.accentBlue} size={23} />
+                <View style={[styles.quickCircle, { backgroundColor: item.bg, borderColor: item.border }]}>
+                  <Icon color={item.fg} size={23} strokeWidth={2.1} />
                 </View>
                 <Text style={[styles.quickLabel, { color: colors.inkPrimary }]} numberOfLines={2}>
                   {item.label}
@@ -287,21 +327,31 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           </View>
         )}
 
-        {/* GPay Highlights / Accents Row (4 Google Colors) */}
+        {/* GPay Highlights / Accents Row (4 Multi-Tonal Google Accents) */}
         <View style={styles.sectionWrap}>
           <Text style={[styles.sectionTitle, { color: colors.inkPrimary }]}>Explore &amp; Rewards</Text>
           <View style={styles.highlightsRow}>
             {[
-              { title: 'Win Rates', accent: colors.gpayYellow, icon: Trophy, onPress: () => navigation.navigate('WinRates') },
-              { title: 'Live Results', accent: colors.gpayBlue, icon: LineChart, onPress: () => navigation.navigate('ChartsTab') },
-              { title: 'Alerts', accent: colors.gpayGreen, icon: Bell, onPress: () => navigation.navigate('Notifications') },
-              { title: 'Top Pick', accent: colors.gpayRed, icon: Crown, onPress: handleQuickPlayFirst },
+              { title: 'Win Rates', bg: '#3A2C0F', border: '#614A19', accent: '#FDD663', icon: Trophy, onPress: () => navigation.navigate('WinRates') },
+              { title: 'Live Results', bg: '#0842A0', border: '#1B5FC7', accent: '#D3E3FD', icon: LineChart, onPress: () => navigation.navigate('ChartsTab') },
+              { title: 'Alerts', bg: '#0F3820', border: '#1E5B37', accent: '#6DD58C', icon: Bell, onPress: () => navigation.navigate('Notifications') },
+              { title: 'Top Pick', bg: '#410E0B', border: '#69211C', accent: '#F2B8B5', icon: Crown, onPress: handleQuickPlayFirst },
             ].map((h) => {
               const Icon = h.icon;
               return (
-                <Pressable key={h.title} onPress={h.onPress} style={styles.highlightItem}>
-                  <View style={[styles.highlightIcon, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
-                    <Icon color={h.accent} size={22} />
+                <Pressable
+                  key={h.title}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    h.onPress();
+                  }}
+                  style={({ pressed }) => [
+                    styles.highlightItem,
+                    { transform: [{ scale: pressed ? 0.93 : 1 }], opacity: pressed ? 0.85 : 1 },
+                  ]}
+                >
+                  <View style={[styles.highlightIcon, { backgroundColor: h.bg, borderColor: h.border }]}>
+                    <Icon color={h.accent} size={22} strokeWidth={2.1} />
                   </View>
                   <Text style={[styles.highlightLbl, { color: colors.inkBody }]} numberOfLines={1}>
                     {h.title}
@@ -500,8 +550,32 @@ export function HomeScreen({ navigation }: { navigation: any }) {
         ListFooterComponent={renderFooter}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        showsVerticalScrollIndicator={false}
+        removeClippedSubviews
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={7}
         ListEmptyComponent={
-          markets.length === 0 ? (
+          loadError ? (
+            <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
+              <Text style={{ fontWeight: '700', fontSize: 15, color: colors.inkPrimary }}>
+                Couldn&apos;t load markets
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.inkMuted, textAlign: 'center' }}>
+                Check your internet connection and tap retry.
+              </Text>
+              <Pressable
+                onPress={onRefresh}
+                style={({ pressed }) => [
+                  styles.retryBtn,
+                  { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 },
+                ]}
+              >
+                <RefreshCw color={colors.onPrimary} size={15} />
+                <Text style={{ color: colors.onPrimary, fontWeight: '700', fontSize: 13 }}>Retry</Text>
+              </Pressable>
+            </Card>
+          ) : markets.length === 0 ? (
             <View style={{ gap: 12 }}>
               <MarketCardSkeleton />
               <MarketCardSkeleton />
@@ -514,7 +588,15 @@ export function HomeScreen({ navigation }: { navigation: any }) {
             </Card>
           )
         }
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accentBlue} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            progressBackgroundColor={colors.card}
+            colors={[colors.gpayBlue, colors.gpayGreen, colors.gpayYellow, colors.gpayRed]}
+            tintColor={colors.accentBlue}
+          />
+        }
       />
     </SafeAreaView>
   );
@@ -554,6 +636,8 @@ const styles = StyleSheet.create({
   guestRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   guestEmblem: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
   brandChip: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandLogoImg: { width: 22, height: 22, borderRadius: 6 },
+  guestLogoImg: { width: 64, height: 64, borderRadius: 32 },
   fourDots: { flexDirection: 'row', gap: 3, alignItems: 'center' },
   dotBrand: { width: 6, height: 6, borderRadius: 3 },
   brandChipTxt: { fontSize: 12, fontWeight: '800', letterSpacing: 0.8 },
@@ -586,9 +670,25 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     rowGap: 16,
   },
-  quickCell: { width: '25%', alignItems: 'center', gap: 6 },
-  quickCircle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  quickCell: { width: '25%', alignItems: 'center', gap: 7 },
+  quickCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 19,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   quickLabel: { fontSize: 11, fontWeight: '600', textAlign: 'center', lineHeight: 14, paddingHorizontal: 2 },
+  retryBtn: {
+    marginTop: 4,
+    minHeight: 40,
+    paddingHorizontal: 18,
+    borderRadius: 9999,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   upiChip: {
     alignSelf: 'center',
     minHeight: 40,
