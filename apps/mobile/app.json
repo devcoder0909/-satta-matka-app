@@ -44,7 +44,10 @@
       "expo-notifications"
     ],
     "extra": {
-      "apiUrl": "https://satta-matka-app.tushar-ikontel.workers.dev"
+      "apiUrl": "https://satta-matka-app.tushar-ikontel.workers.dev",
+      "eas": {
+        "projectId": "718ad044-8997-47cb-bfc7-a505691a94c2"
+      }
     }
   }
 }
