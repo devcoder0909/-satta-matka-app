@@ -50,11 +50,22 @@ const AVATAR_TONES = [
   { bg: '#1A3A3A', fg: '#80DEEA' },
 ] as const;
 
+const SEARCHABLE_GAMES = [
+  { key: 'single_digit', title: 'Single Digit', sub: '0–9 Open or Close' },
+  { key: 'jodi_digit', title: 'Jodi Digit', sub: '00–99 Pair' },
+  { key: 'single_pana', title: 'Single Pana', sub: '3 unique digits' },
+  { key: 'double_pana', title: 'Double Pana', sub: '2 same digits' },
+  { key: 'triple_pana', title: 'Triple Pana', sub: '3 same digits' },
+  { key: 'half_sangam', title: 'Half Sangam', sub: 'Ank + Pana' },
+  { key: 'full_sangam', title: 'Full Sangam', sub: 'Open + Close Pana' },
+] as const;
+
 export function HomeScreen({ navigation }: { navigation: any }) {
   const { colors } = useAppTheme();
   const { user, bootstrap, markets, refreshMarkets, refreshProfile } = useAuth();
   const brandTitle = (bootstrap?.brand.brandName || BRAND_TOKENS.brandName).toUpperCase();
   const [search, setSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const [filterCat, setFilterCat] = useState<'all' | 'open' | 'day' | 'night'>('all');
   const [showAllOpenGrid, setShowAllOpenGrid] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
@@ -74,20 +85,35 @@ export function HomeScreen({ navigation }: { navigation: any }) {
     [markets]
   );
 
+  const query = search.trim().toLowerCase();
+  const isSearching = query.length > 0;
+
+  const matchingGames = useMemo(() => {
+    if (!isSearching) return [];
+    return SEARCHABLE_GAMES.filter(
+      (g) => g.title.toLowerCase().includes(query) || g.sub.toLowerCase().includes(query)
+    );
+  }, [isSearching, query]);
+
   const filtered = useMemo(() => {
     return markets.filter((m) => {
+      if (isSearching) {
+        return (
+          m.market_name.toLowerCase().includes(query) ||
+          m.result.toLowerCase().includes(query) ||
+          m.category.toLowerCase().includes(query) ||
+          m.open_time.toLowerCase().includes(query) ||
+          m.close_time.toLowerCase().includes(query)
+        );
+      }
       if (filterCat === 'open') {
         if (!(m.status === 'running' && (m.availability.openAllowed || m.availability.closeAllowed))) return false;
       } else if (filterCat !== 'all' && m.category !== filterCat) {
         return false;
       }
-      if (search.trim()) {
-        const q = search.trim().toLowerCase();
-        return m.market_name.toLowerCase().includes(q) || m.result.toLowerCase().includes(q);
-      }
       return true;
     });
-  }, [markets, filterCat, search]);
+  }, [markets, filterCat, isSearching, query]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -127,6 +153,50 @@ export function HomeScreen({ navigation }: { navigation: any }) {
   }
 
   function renderHeader() {
+    if (isSearching) {
+      return (
+        <View style={styles.searchResultsHeader}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.inkPrimary }]}>
+              Results ({filtered.length + matchingGames.length})
+            </Text>
+            <Pressable
+              onPress={() => setSearch('')}
+              hitSlop={10}
+              style={[styles.clearSearchPill, { backgroundColor: colors.cardElevated }]}
+            >
+              <X color={colors.accentBlue} size={13} />
+              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.accentBlue }}>Clear</Text>
+            </Pressable>
+          </View>
+
+          {matchingGames.length > 0 && (
+            <View style={{ gap: 8 }}>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.inkMuted }}>MATCHING GAMES</Text>
+              <View style={styles.matchingGamesRow}>
+                {matchingGames.map((g) => (
+                  <Pressable
+                    key={g.key}
+                    onPress={handleQuickPlayFirst}
+                    style={({ pressed }) => [
+                      styles.gameSearchChip,
+                      {
+                        backgroundColor: colors.primarySoft,
+                        opacity: pressed ? 0.85 : 1,
+                      },
+                    ]}
+                  >
+                    <Dice2 color={colors.onPrimarySoft} size={15} />
+                    <Text style={{ fontSize: 13, fontWeight: '700', color: colors.onPrimarySoft }}>{g.title}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
+        </View>
+      );
+    }
+
     const visibleGrid = showAllOpenGrid ? runningMarkets : runningMarkets.slice(0, 7);
 
     return (
@@ -507,18 +577,32 @@ export function HomeScreen({ navigation }: { navigation: any }) {
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       {/* GPay Pill Search Header */}
       <View style={[styles.topBar, { backgroundColor: colors.canvas }]}>
-        <View style={[styles.searchCapsule, { backgroundColor: colors.card }]}>
-          <Search color={colors.inkMuted} size={18} />
+        <View
+          style={[
+            styles.searchCapsule,
+            {
+              backgroundColor: colors.card,
+              borderColor: searchFocused ? colors.accentBlue : colors.borderSubtle,
+              borderWidth: searchFocused ? 1.5 : 1,
+            },
+          ]}
+        >
+          <Search color={searchFocused ? colors.accentBlue : colors.inkMuted} size={18} />
           <TextInput
             value={search}
             onChangeText={setSearch}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
             placeholder="Search markets and games"
             placeholderTextColor={colors.inkMuted}
+            returnKeyType="search"
+            autoCorrect={false}
+            autoCapitalize="none"
             style={[styles.searchInput, { color: colors.inkPrimary }]}
           />
           {search.length > 0 && (
-            <Pressable onPress={() => setSearch('')} hitSlop={8} accessibilityLabel="Clear search">
-              <X color={colors.inkMuted} size={16} />
+            <Pressable onPress={() => setSearch('')} hitSlop={12} accessibilityLabel="Clear search">
+              <X color={colors.inkMuted} size={17} />
             </Pressable>
           )}
         </View>
@@ -547,9 +631,11 @@ export function HomeScreen({ navigation }: { navigation: any }) {
         keyExtractor={(m) => String(m.market_id)}
         renderItem={renderMarket}
         ListHeaderComponent={renderHeader}
-        ListFooterComponent={renderFooter}
+        ListFooterComponent={isSearching ? undefined : renderFooter}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         removeClippedSubviews
         initialNumToRender={8}
@@ -581,7 +667,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
               <MarketCardSkeleton />
               <MarketCardSkeleton />
             </View>
-          ) : (
+          ) : matchingGames.length > 0 ? undefined : (
             <Card style={{ alignItems: 'center', gap: 6 }}>
               <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>No matching markets</Text>
               <Text style={{ fontSize: 12, color: colors.inkMuted }}>Try clearing search or changing the filter.</Text>
@@ -625,6 +711,24 @@ const styles = StyleSheet.create({
   avatarTrigger: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },
   listHeaderWrap: { gap: 20, marginBottom: 14 },
+  searchResultsHeader: { gap: 12, marginBottom: 14 },
+  clearSearchPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    height: 32,
+    borderRadius: 9999,
+  },
+  matchingGamesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  gameSearchChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    height: 38,
+    borderRadius: 9999,
+  },
   noticeBanner: { padding: 14, borderRadius: 16 },
   gpayBanner: {
     borderRadius: 24,
