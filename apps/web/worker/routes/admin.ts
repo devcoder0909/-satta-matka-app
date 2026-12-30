@@ -14,7 +14,7 @@ import {
 import { decryptJson, randomId } from '../lib/crypto.ts';
 import { processPendingPushJobs } from '../lib/fcm.ts';
 import { nowIstDateStr } from '../lib/ist-time.ts';
-import { getStoredAsset, putStoredAsset } from '../lib/storage.ts';
+import { deleteStoredAsset, getStoredAsset, putStoredAsset } from '../lib/storage.ts';
 import {
   getSettingJson,
   loadGameRates,
@@ -835,6 +835,35 @@ adminRoutes.put('/settings', async (c) => {
       parseGameRate(rate);
     }
   }
+  if (key === 'brand_config') {
+    const prev = await getSettingJson<BrandConfig>(c.env.DB, 'brand_config', {
+      brandName: '',
+      tagline: '',
+      brandColor: '#A8C7FA',
+      logoKey: '',
+    });
+    const nextLogo = typeof (value as Partial<BrandConfig>)?.logoKey === 'string'
+      ? (value as Partial<BrandConfig>).logoKey!.trim()
+      : '';
+    if (prev.logoKey && prev.logoKey !== nextLogo && prev.logoKey.startsWith('brand-assets/')) {
+      await deleteStoredAsset(c.env, prev.logoKey).catch(() => undefined);
+    }
+  }
+  if (key === 'payment_config') {
+    const prev = await getSettingJson<PaymentConfig>(c.env.DB, 'payment_config', {
+      upiId: '',
+      payeeName: '',
+      whatsapp: '',
+      directUpiEnabled: true,
+      qrKey: '',
+    });
+    const nextQr = typeof (value as Partial<PaymentConfig>)?.qrKey === 'string'
+      ? (value as Partial<PaymentConfig>).qrKey!.trim()
+      : '';
+    if (prev.qrKey && prev.qrKey !== nextQr && prev.qrKey.startsWith('payment-qr/')) {
+      await deleteStoredAsset(c.env, prev.qrKey).catch(() => undefined);
+    }
+  }
   await putSettingJson(c.env.DB, key, value);
   await logAudit(c.env.DB, admin.username, 'UPDATE_SETTINGS', key, 'Updated configuration');
   return c.json({ status: 'success', message: 'Settings saved.' });
@@ -843,18 +872,29 @@ adminRoutes.put('/settings', async (c) => {
 adminRoutes.post('/settings/upload', async (c) => {
   const admin = c.get('admin')!;
   const form = await c.req.formData().catch(() => null);
-  const kind = form?.get('kind') === 'logo' ? 'brand-assets' : 'payment-qr';
+  const isLogo = form?.get('kind') === 'logo';
+  const kind = isLogo ? 'brand-assets' : 'payment-qr';
   const file = form?.get('file');
   if (!(file instanceof File) || file.size === 0 || file.size > 3 * 1024 * 1024) {
     return c.json({ status: 'error', message: 'Upload a PNG, JPEG, or WebP image under 3 MB.' }, 422);
   }
+  const previousKey = isLogo
+    ? (await getSettingJson<BrandConfig>(c.env.DB, 'brand_config', { brandName: '', tagline: '', brandColor: '#A8C7FA', logoKey: '' })).logoKey
+    : (await getSettingJson<PaymentConfig>(c.env.DB, 'payment_config', { upiId: '', payeeName: '', whatsapp: '', directUpiEnabled: true, qrKey: '' })).qrKey;
+
   const key = `${kind}/${randomId('ASSET_', 8)}.png`;
   try {
     await putStoredAsset(c.env, key, await file.arrayBuffer(), file.type || 'image/png');
   } catch (err) {
     return c.json({ status: 'error', message: err instanceof Error ? err.message : 'Upload failed.' }, 422);
   }
-  await logAudit(c.env.DB, admin.username, 'UPLOAD_ASSET', kind, key);
+
+  // Delete overridden previous asset to keep storage lean
+  if (previousKey && previousKey !== key && previousKey.startsWith(`${kind}/`)) {
+    await deleteStoredAsset(c.env, previousKey).catch(() => undefined);
+  }
+
+  await logAudit(c.env.DB, admin.username, 'UPLOAD_ASSET', kind, previousKey ? `${key} (replaced ${previousKey})` : key);
   return c.json({ status: 'success', key, url: `/api/v1/public/assets/${encodeURIComponent(key)}` });
 });
 

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Bell, CheckCircle2, KeyRound, MessageSquare, Save, ShieldCheck, Smartphone, Upload } from 'lucide-react';
+import { Bell, CheckCircle2, ImageIcon, KeyRound, MessageSquare, QrCode, Save, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -133,6 +133,24 @@ export function SettingsSection() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Upload failed.');
     }
+  }
+
+  async function handleRemoveAsset(kind: 'qr' | 'logo') {
+    if (!data) return;
+    if (kind === 'qr') {
+      const next = { ...data.payment, qrKey: '' };
+      setData({ ...data, payment: next });
+      await saveSetting('payment_config', next);
+    } else {
+      const next = { ...data.brand, logoKey: '' };
+      setData({ ...data, brand: next });
+      await saveSetting('brand_config', next);
+    }
+  }
+
+  function assetPreviewUrl(key?: string) {
+    if (!key) return null;
+    return `/api/v1/public/assets/${encodeURIComponent(key)}`;
   }
 
   if (!data) return <div className="p-6 text-sm text-muted-foreground">Loading settings...</div>;
@@ -321,6 +339,45 @@ export function SettingsSection() {
                 onChange={(e) => setData({ ...data, brand: { ...data.brand, apkUrl: e.target.value } })}
               />
             </div>
+
+            {/* Brand Logo Live Preview */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/50 p-3.5">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#444746]/80 bg-[#131314]">
+                {assetPreviewUrl(data.brand.logoKey) ? (
+                  <img
+                    src={assetPreviewUrl(data.brand.logoKey)!}
+                    alt={`${data.brand.brandName || 'Brand'} logo preview`}
+                    className="h-full w-full object-contain p-1"
+                  />
+                ) : (
+                  <ImageIcon className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold">App Logo Preview</span>
+                  <Badge variant={data.brand.logoKey ? 'success' : 'secondary'}>
+                    {data.brand.logoKey ? 'Active' : 'Not Uploaded'}
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground truncate">
+                  {data.brand.logoKey
+                    ? 'Replacing automatically deletes the old image to save storage.'
+                    : 'Upload a square PNG, JPEG, or WebP logo (recommended 512×512).'}
+                </p>
+              </div>
+              {data.brand.logoKey && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0"
+                  onClick={() => handleRemoveAsset('logo')}
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+                </Button>
+              )}
+            </div>
           </div>
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#444746]/40">
             <Button
@@ -331,12 +388,16 @@ export function SettingsSection() {
               <Save className="h-4 w-4" aria-hidden="true" /> Save Brand Config
             </Button>
             <label className="inline-flex h-10 w-full sm:w-auto justify-center cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
-              <Upload className="h-4 w-4" aria-hidden="true" /> Upload Brand Logo
+              <Upload className="h-4 w-4" aria-hidden="true" /> {data.brand.logoKey ? 'Replace Logo' : 'Upload Brand Logo'}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 className="hidden"
-                onChange={(e) => e.target.files?.[0] && handleAssetUpload('logo', e.target.files[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) handleAssetUpload('logo', file);
+                }}
               />
             </label>
           </div>
@@ -390,6 +451,48 @@ export function SettingsSection() {
                 }
               />
             </div>
+
+            {/* Payment QR Live Preview */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/50 p-3.5">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#444746]/80 bg-white">
+                {assetPreviewUrl(data.payment.qrKey) ? (
+                  <img
+                    src={assetPreviewUrl(data.payment.qrKey)!}
+                    alt="UPI Payment QR preview"
+                    className="h-full w-full object-contain p-1.5"
+                  />
+                ) : (
+                  <QrCode className="h-8 w-8 text-[#444746]" aria-hidden="true" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold">UPI QR Preview</span>
+                  <Badge variant={data.payment.qrKey ? 'success' : 'secondary'}>
+                    {data.payment.qrKey ? 'Active' : 'Not Uploaded'}
+                  </Badge>
+                </div>
+                <p className="text-xs font-mono text-foreground/90 truncate">
+                  {data.payment.payeeName || 'Payee'} · {data.payment.upiId || 'No UPI ID'}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {data.payment.qrKey
+                    ? 'Shown inside the Android Deposit screen. Old QR is deleted when replaced.'
+                    : 'Upload a clear scannable UPI QR image (PNG, JPEG, or WebP).'}
+                </p>
+              </div>
+              {data.payment.qrKey && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 shrink-0"
+                  onClick={() => handleRemoveAsset('qr')}
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+                </Button>
+              )}
+            </div>
           </div>
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-2 border-t border-[#444746]/40">
             <Button
@@ -400,12 +503,16 @@ export function SettingsSection() {
               <Save className="h-4 w-4" aria-hidden="true" /> Save Payment Config
             </Button>
             <label className="inline-flex h-10 w-full sm:w-auto justify-center cursor-pointer items-center gap-2 rounded-full border border-[#444746] bg-[#282A2C] px-4 text-sm font-semibold hover:bg-[#323538]">
-              <Upload className="h-4 w-4" aria-hidden="true" /> Upload QR
+              <Upload className="h-4 w-4" aria-hidden="true" /> {data.payment.qrKey ? 'Replace QR' : 'Upload QR'}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 className="hidden"
-                onChange={(e) => e.target.files?.[0] && handleAssetUpload('qr', e.target.files[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) handleAssetUpload('qr', file);
+                }}
               />
             </label>
           </div>

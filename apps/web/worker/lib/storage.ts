@@ -83,3 +83,13 @@ export async function getStoredAsset(
     },
   });
 }
+
+export async function deleteStoredAsset(env: StorageEnv, key: string): Promise<void> {
+  const trimmed = key.trim();
+  if (!trimmed) return;
+  if (env.ASSETS_BUCKET) {
+    await env.ASSETS_BUCKET.delete(trimmed);
+    return;
+  }
+  await env.DB.prepare('DELETE FROM stored_assets WHERE asset_key = ?').bind(trimmed).run();
+}
