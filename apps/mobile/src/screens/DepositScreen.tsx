@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Image,
+  KeyboardAvoidingView,
   Linking,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,7 +31,7 @@ import {
   Upload,
 } from 'lucide-react-native';
 import { getBaseUrl, mobileFetch } from '../api/client';
-import { AppButton, Card } from '../components/UiPrimitives';
+import { AppButton, AppTextField, Card } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -224,7 +226,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
       </View>
 
       {step === 1 ? (
-        <View style={styles.payLayout}>
+        <ScrollView contentContainerStyle={styles.payLayout} keyboardShouldPersistTaps="handled">
           <View style={styles.heroAmtBox}>
             <View style={[styles.recipientAvatar, { backgroundColor: colors.primarySoft }]}>
               <Text style={{ fontSize: 20, fontWeight: '800', color: colors.onPrimarySoft }}>MK</Text>
@@ -317,10 +319,11 @@ export function DepositScreen({ navigation }: { navigation: any }) {
               }}
             />
           </View>
-        </View>
+        </ScrollView>
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
-          {step === 2 && (
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+            {step === 2 && (
             <>
               <Card style={styles.paySummaryCard}>
                 <View style={styles.rowBetween}>
@@ -397,21 +400,15 @@ export function DepositScreen({ navigation }: { navigation: any }) {
               <Text style={{ fontSize: 18, fontWeight: '800', color: colors.inkPrimary }}>
                 Confirm Transfer of ₹{amount}
               </Text>
-              <View style={{ gap: 6 }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.inkBody }}>UPI UTR / Reference Number *</Text>
-                <TextInput
-                  value={utr}
-                  onChangeText={setUtr}
-                  autoCapitalize="characters"
-                  placeholder="e.g. 429001122334"
-                  placeholderTextColor={colors.inkMuted}
-                  maxLength={35}
-                  style={[
-                    styles.utrInput,
-                    { borderColor: colors.border, color: colors.inkPrimary, backgroundColor: colors.cardElevated },
-                  ]}
-                />
-              </View>
+              <AppTextField
+                label="UPI UTR / Reference Number *"
+                value={utr}
+                onChangeText={setUtr}
+                autoCapitalize="characters"
+                placeholder="e.g. 429001122334"
+                maxLength={35}
+                inputStyle={{ fontSize: 16, fontWeight: '700', letterSpacing: 1 }}
+              />
 
               <Pressable
                 onPress={pickScreenshot}
@@ -426,7 +423,8 @@ export function DepositScreen({ navigation }: { navigation: any }) {
               <AppButton title="Submit for Verification" variant="success" loading={submitting} onPress={handleSubmit} />
             </Card>
           )}
-        </ScrollView>
+          </ScrollView>
+        </KeyboardAvoidingView>
       )}
     </SafeAreaView>
   );
@@ -438,7 +436,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontSize: 17, fontWeight: '700' },
   balPill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 9999 },
-  payLayout: { flex: 1, justifyContent: 'space-between' },
+  payLayout: { flexGrow: 1, justifyContent: 'space-between' },
   heroAmtBox: { alignItems: 'center', justifyContent: 'center', flex: 1, paddingHorizontal: 20, gap: 6 },
   recipientAvatar: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   heroAmount: { fontSize: 48, fontWeight: '400', fontVariant: ['tabular-nums'], marginTop: 4 },
@@ -486,7 +484,6 @@ const styles = StyleSheet.create({
   qrCircle: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   qrFrame: { backgroundColor: '#FFFFFF', padding: 12, borderRadius: 16, alignSelf: 'center', marginTop: 14 },
   qrImg: { width: 184, height: 184 },
-  utrInput: { height: 52, borderWidth: 1, borderRadius: 16, paddingHorizontal: 16, fontSize: 16, fontWeight: '700', letterSpacing: 1 },
   uploadBox: { minHeight: 90, borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 6, padding: 12 },
   successScreen: { flex: 1, justifyContent: 'space-between', padding: 24 },
   successCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Bell, ChevronRight, LineChart, Trophy } from 'lucide-react-native';
 import { DEFAULT_GAME_RATES } from '@matka-king/shared';
 import { mobileFetch } from '../api/client';
-import { AppButton, Card, StatusBadge } from '../components/UiPrimitives';
+import { AppButton, AppSelectField, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -32,13 +32,15 @@ export function ChartsScreen({ navigation }: { navigation: any }) {
         renderItem={({ item }) => (
           <Pressable onPress={() => navigation.navigate('ChartDetail', { marketName: item.market_name })}>
             <Card style={styles.rowBetween}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
                 <View style={[styles.iconBox, { backgroundColor: colors.primarySoft }]}>
                   <LineChart color={colors.onPrimarySoft} size={20} />
                 </View>
-                <View>
-                  <Text style={{ fontWeight: '700', fontSize: 15, color: colors.inkPrimary }}>{item.market_name}</Text>
-                  <Text style={{ fontSize: 12, color: colors.inkMuted }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ fontWeight: '700', fontSize: 15, color: colors.inkPrimary }} numberOfLines={1}>
+                    {item.market_name}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: colors.inkMuted }} numberOfLines={1}>
                     {item.open_time} – {item.close_time} IST
                   </Text>
                 </View>
@@ -53,8 +55,10 @@ export function ChartsScreen({ navigation }: { navigation: any }) {
 }
 
 export function ChartDetailScreen({ route, navigation }: { route: any; navigation: any }) {
-  const marketName = route.params.marketName as string;
+  const initialMarket = route.params.marketName as string;
   const { colors } = useAppTheme();
+  const { markets } = useAuth();
+  const [selectedMarket, setSelectedMarket] = useState(initialMarket);
   const [mode, setMode] = useState<'PANEL' | 'JODI'>('PANEL');
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -64,7 +68,7 @@ export function ChartDetailScreen({ route, navigation }: { route: any; navigatio
   useEffect(() => {
     setLoading(true);
     mobileFetch<{ weeks: ChartWeek[]; pages: number }>(
-      `/api/v1/public/charts/${encodeURIComponent(marketName)}?page=${page}&limit=16`
+      `/api/v1/public/charts/${encodeURIComponent(selectedMarket)}?page=${page}&limit=16`
     )
       .then((res) => {
         setWeeks(res.weeks);
@@ -72,16 +76,18 @@ export function ChartDetailScreen({ route, navigation }: { route: any; navigatio
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [marketName, page]);
+  }, [selectedMarket, page]);
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <View style={[styles.headerBar, { backgroundColor: colors.canvas }]}>
         <Pressable onPress={() => navigation.goBack()} style={styles.backBtn} accessibilityLabel="Back">
           <ArrowLeft color={colors.inkPrimary} size={22} />
         </Pressable>
-        <Text style={[styles.headerBarTitle, { color: colors.inkPrimary, flex: 1 }]}>{marketName}</Text>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <Text style={[styles.headerBarTitle, { color: colors.inkPrimary, flex: 1 }]} numberOfLines={1}>
+          {selectedMarket}
+        </Text>
+        <View style={{ flexDirection: 'row', gap: 6, flexShrink: 0 }}>
           {(['PANEL', 'JODI'] as const).map((m) => (
             <Pressable
               key={m}
@@ -101,6 +107,26 @@ export function ChartDetailScreen({ route, navigation }: { route: any; navigatio
           ))}
         </View>
       </View>
+
+      {markets.length > 1 && (
+        <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
+          <AppSelectField
+            compact
+            title="Switch Market Chart"
+            value={selectedMarket}
+            leadingIcon={<LineChart color={colors.accentBlue} size={15} />}
+            options={markets.map((m) => ({
+              value: m.market_name,
+              label: m.market_name,
+              subtitle: `${m.open_time} – ${m.close_time} IST`,
+            }))}
+            onSelect={(val) => {
+              setSelectedMarket(val);
+              setPage(1);
+            }}
+          />
+        </View>
+      )}
 
       {loading ? (
         <View style={styles.center}>
@@ -192,7 +218,7 @@ export function WinRatesScreen({ navigation }: { navigation: any }) {
   ];
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <View style={[styles.headerBar, { backgroundColor: colors.canvas }]}>
         <Pressable onPress={() => navigation.goBack()} style={styles.backBtn} accessibilityLabel="Back">
           <ArrowLeft color={colors.inkPrimary} size={22} />
@@ -203,11 +229,13 @@ export function WinRatesScreen({ navigation }: { navigation: any }) {
         <View style={{ gap: 10 }}>
           {rows.map(([name, val]) => (
             <Card key={name} style={styles.rowBetween}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
                 <View style={[styles.iconBox, { backgroundColor: colors.primarySoft }]}>
                   <Trophy color={colors.onPrimarySoft} size={18} />
                 </View>
-                <Text style={{ fontWeight: '700', fontSize: 15, color: colors.inkPrimary }}>{name}</Text>
+                <Text style={{ fontWeight: '700', fontSize: 15, color: colors.inkPrimary }} numberOfLines={1}>
+                  {name}
+                </Text>
               </View>
               <StatusBadge label={val} tone="success" />
             </Card>
@@ -223,7 +251,7 @@ export function NotificationsScreen({ navigation }: { navigation: any }) {
   const { bootstrap } = useAuth();
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <View style={[styles.headerBar, { backgroundColor: colors.canvas }]}>
         <Pressable onPress={() => navigation.goBack()} style={styles.backBtn} accessibilityLabel="Back">
           <ArrowLeft color={colors.inkPrimary} size={22} />
@@ -263,7 +291,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 22, fontWeight: '800' },
   headerBarTitle: { fontSize: 18, fontWeight: '800' },
   listContent: { padding: 16, paddingBottom: 28 },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   iconBox: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   modeBtn: { minHeight: 36, paddingHorizontal: 14, borderRadius: 9999, borderWidth: 1, justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },

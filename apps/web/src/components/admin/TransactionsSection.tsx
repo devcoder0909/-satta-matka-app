@@ -186,13 +186,13 @@ export function TransactionsSection({ mode }: { mode: 'DEPOSIT' | 'WITHDRAW' }) 
               : 'Review reserved withdrawals, inspect encrypted bank/UPI targets, and record payout references.'}
           </CardDescription>
         </div>
-        <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search UTR, phone, ID..."
-            className="pl-9 h-9"
+            className="h-10 rounded-full pl-10"
           />
         </div>
       </CardHeader>
@@ -264,15 +264,15 @@ export function TransactionsSection({ mode }: { mode: 'DEPOSIT' | 'WITHDRAW' }) 
             )}
 
             {selected?.type === 'WITHDRAW' && (
-              <div className="rounded-xl border border-border bg-muted/40 p-3 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">Masked Target: {selected.destination_masked}</span>
-                  <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => handleAction('REVEAL')}>
+              <div className="rounded-2xl border border-[#444746]/70 bg-[#282A2C]/60 p-3.5 space-y-2.5 text-xs">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-semibold break-all">Masked Target: {selected.destination_masked}</span>
+                  <Button type="button" size="sm" variant="outline" className="w-full sm:w-auto shrink-0" disabled={busy} onClick={() => handleAction('REVEAL')}>
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Reveal Full Details
                   </Button>
                 </div>
                 {revealedDest && (
-                  <pre className="rounded bg-card p-2 font-mono text-xs overflow-x-auto">
+                  <pre className="rounded-xl bg-[#1E1F20] p-2.5 font-mono text-xs overflow-x-auto">
                     {JSON.stringify(revealedDest, null, 2)}
                   </pre>
                 )}
@@ -291,13 +291,14 @@ export function TransactionsSection({ mode }: { mode: 'DEPOSIT' | 'WITHDRAW' }) 
                       placeholder="IMPS / UPI transaction reference"
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                  <label className="flex items-start gap-2.5 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/60 p-3 text-xs font-medium cursor-pointer">
                     <input
                       type="checkbox"
                       checked={transferConfirmed}
                       onChange={(e) => setTransferConfirmed(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#A8C7FA]"
                     />
-                    I confirm the funds have been transferred before marking PAID
+                    <span>I confirm the funds have been transferred before marking PAID</span>
                   </label>
                 </>
               )}

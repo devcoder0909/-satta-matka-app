@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -9,9 +9,10 @@ import {
   ChevronRight,
   Clock,
   ReceiptText,
+  Store,
 } from 'lucide-react-native';
 import { mobileFetch } from '../api/client';
-import { AppButton, Card, StatusBadge } from '../components/UiPrimitives';
+import { AppButton, AppSelectField, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -204,8 +205,9 @@ export function WalletScreen({ navigation }: { navigation: any }) {
 
 export function BidsScreen({ navigation }: { navigation: any }) {
   const { colors } = useAppTheme();
-  const { user, accessToken } = useAuth();
+  const { user, accessToken, markets } = useAuth();
   const [status, setStatus] = useState<'ALL' | 'PENDING' | 'WON' | 'LOST'>('ALL');
+  const [marketFilter, setMarketFilter] = useState('ALL');
   const [bids, setBids] = useState<BidRow[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -214,6 +216,11 @@ export function BidsScreen({ navigation }: { navigation: any }) {
     const res = await mobileFetch<{ data: BidRow[] }>(`/api/v1/player/bids?status=${status}`, { token: accessToken });
     setBids(res.data);
   }, [accessToken, status]);
+
+  const filteredBids = useMemo(() => {
+    if (marketFilter === 'ALL') return bids;
+    return bids.filter((b) => b.market_name.toUpperCase() === marketFilter.toUpperCase());
+  }, [bids, marketFilter]);
 
   useEffect(() => {
     load().catch(() => {});
@@ -243,28 +250,46 @@ export function BidsScreen({ navigation }: { navigation: any }) {
         <Text style={[styles.headerTitle, { color: colors.inkPrimary }]}>Activity &amp; Bids</Text>
       </View>
 
-      <View style={[styles.filterRow, { paddingHorizontal: 16, paddingBottom: 8 }]}>
-        {(['ALL', 'PENDING', 'WON', 'LOST'] as const).map((st) => (
-          <Pressable
-            key={st}
-            onPress={() => setStatus(st)}
-            style={[
-              styles.filterPill,
-              {
-                backgroundColor: status === st ? colors.primarySoft : colors.card,
-                borderColor: status === st ? colors.primaryBorder : colors.borderSubtle,
-              },
-            ]}
-          >
-            <Text style={{ fontSize: 12, fontWeight: '700', color: status === st ? colors.onPrimarySoft : colors.inkMuted }}>
-              {st}
-            </Text>
-          </Pressable>
-        ))}
+      <View style={styles.bidsToolbar}>
+        <AppSelectField
+          compact
+          title="Filter by Market"
+          value={marketFilter}
+          leadingIcon={<Store color={colors.accentBlue} size={15} />}
+          options={[
+            { value: 'ALL', label: 'All Markets', subtitle: 'Show entries across every market' },
+            ...markets.map((m) => ({
+              value: m.market_name,
+              label: m.market_name,
+              subtitle: `${m.open_time} – ${m.close_time} IST`,
+            })),
+          ]}
+          onSelect={setMarketFilter}
+        />
+
+        <View style={styles.filterRow}>
+          {(['ALL', 'PENDING', 'WON', 'LOST'] as const).map((st) => (
+            <Pressable
+              key={st}
+              onPress={() => setStatus(st)}
+              style={[
+                styles.filterPill,
+                {
+                  backgroundColor: status === st ? colors.primarySoft : colors.card,
+                  borderColor: status === st ? colors.primaryBorder : colors.borderSubtle,
+                },
+              ]}
+            >
+              <Text style={{ fontSize: 12, fontWeight: '700', color: status === st ? colors.onPrimarySoft : colors.inkMuted }}>
+                {st}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
 
       <FlatList
-        data={bids}
+        data={filteredBids}
         keyExtractor={(b) => b.bid_id}
         contentContainerStyle={styles.listContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accentBlue} />}
@@ -311,6 +336,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 22, fontWeight: '700' },
   title: { fontSize: 18, fontWeight: '800' },
   listContent: { padding: 16, paddingBottom: 24 },
+  bidsToolbar: { paddingHorizontal: 16, paddingBottom: 8, gap: 10 },
   filterRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   filterPill: { minHeight: 38, paddingHorizontal: 16, borderRadius: 9999, borderWidth: 1, justifyContent: 'center' },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

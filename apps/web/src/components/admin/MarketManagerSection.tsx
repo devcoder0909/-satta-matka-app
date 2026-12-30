@@ -1,11 +1,12 @@
 import * as React from 'react';
-import { BarChart3, Moon, Plus, RefreshCw, ShieldAlert, Sun, Trophy } from 'lucide-react';
+import { BarChart3, Moon, Plus, RefreshCw, Search, ShieldAlert, Sun, Trophy } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { apiRequest } from '@/lib/api';
 import { toast } from 'sonner';
@@ -182,13 +183,13 @@ export function MarketManagerSection({
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {(['ALL', 'day', 'night'] as const).map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setFilterCat(cat)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     filterCat === cat
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -200,13 +201,16 @@ export function MarketManagerSection({
                 </button>
               ))}
             </div>
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search market name..."
-              className="max-w-xs h-9"
-              aria-label="Filter markets"
-            />
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search market name..."
+                className="h-10 rounded-full pl-10"
+                aria-label="Filter markets"
+              />
+            </div>
           </div>
 
           <Table>
@@ -289,15 +293,18 @@ export function MarketManagerSection({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="mkt-cat">Category</Label>
-                <select
-                  id="mkt-cat"
+                <Select
                   value={newMarket.category}
-                  onChange={(e) => setNewMarket({ ...newMarket, category: e.target.value as 'day' | 'night' })}
-                  className="flex h-11 w-full rounded-2xl border border-[#444746] bg-[#282A2C] px-3.5 text-sm text-foreground"
+                  onValueChange={(val) => setNewMarket({ ...newMarket, category: val as 'day' | 'night' })}
                 >
-                  <option value="day">Day</option>
-                  <option value="night">Night</option>
-                </select>
+                  <SelectTrigger id="mkt-cat">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="day">Day Market</SelectItem>
+                    <SelectItem value="night">Night Market</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="mkt-open">Open Time</Label>
@@ -318,11 +325,11 @@ export function MarketManagerSection({
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setAddOpen(false)}>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setAddOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={busy}>
+              <Button type="submit" className="w-full sm:w-auto" disabled={busy}>
                 {busy ? 'Creating...' : 'Create Market'}
               </Button>
             </div>
@@ -421,7 +428,7 @@ export function MarketManagerSection({
             />
           </div>
 
-          <div className="flex flex-wrap justify-between gap-2 pt-2">
+          <div className="flex flex-col gap-3 border-t border-[#444746]/50 pt-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" disabled={busy} onClick={() => handleResultAction('preview')}>
                 Preview Payout
@@ -430,7 +437,7 @@ export function MarketManagerSection({
                 Reset Pending
               </Button>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 sm:justify-end">
               <Button variant="secondary" size="sm" disabled={busy} onClick={() => handleResultAction('live_open')}>
                 Publish Open
               </Button>

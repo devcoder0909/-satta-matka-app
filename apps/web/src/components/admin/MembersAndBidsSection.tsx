@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { apiRequest } from '@/lib/api';
 import { toast } from 'sonner';
@@ -96,13 +97,13 @@ export function MembersSection() {
           <CardTitle>Members Directory</CardTitle>
           <CardDescription>Search accounts, manage access status, or apply audited wallet adjustments.</CardDescription>
         </div>
-        <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Name or 10-digit phone..."
-            className="pl-9 h-9"
+            className="h-10 rounded-full pl-10"
           />
         </div>
       </CardHeader>
@@ -130,21 +131,23 @@ export function MembersSection() {
                 <TableCell>
                   <Badge variant={m.status === 'active' ? 'success' : 'destructive'}>{m.status}</Badge>
                 </TableCell>
-                <TableCell className="text-right space-x-2">
-                  <Button size="sm" variant="outline" onClick={() => setAdjustTarget(m)}>
-                    <Coins className="h-3.5 w-3.5" aria-hidden="true" /> Balance
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => toggleStatus(m)}>
-                    {m.status === 'active' ? (
-                      <>
-                        <Ban className="h-3.5 w-3.5 text-destructive" aria-hidden="true" /> Suspend
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle className="h-3.5 w-3.5 text-[#6DD58C]" aria-hidden="true" /> Activate
-                      </>
-                    )}
-                  </Button>
+                <TableCell className="text-right">
+                  <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                    <Button size="sm" variant="outline" onClick={() => setAdjustTarget(m)}>
+                      <Coins className="h-3.5 w-3.5" aria-hidden="true" /> Balance
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => toggleStatus(m)}>
+                      {m.status === 'active' ? (
+                        <>
+                          <Ban className="h-3.5 w-3.5 text-destructive" aria-hidden="true" /> Suspend
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="h-3.5 w-3.5 text-[#6DD58C]" aria-hidden="true" /> Activate
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
@@ -170,15 +173,18 @@ export function MembersSection() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="adj-type">Operation</Label>
-                  <select
-                    id="adj-type"
+                  <Select
                     value={adjForm.type}
-                    onChange={(e) => setAdjForm({ ...adjForm, type: e.target.value as 'CREDIT' | 'DEBIT' })}
-                    className="flex h-11 w-full rounded-2xl border border-[#444746] bg-[#282A2C] px-3.5 text-sm text-foreground"
+                    onValueChange={(val) => setAdjForm({ ...adjForm, type: val as 'CREDIT' | 'DEBIT' })}
                   >
-                    <option value="CREDIT">Credit (+)</option>
-                    <option value="DEBIT">Debit (-)</option>
-                  </select>
+                    <SelectTrigger id="adj-type">
+                      <SelectValue placeholder="Choose operation" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="CREDIT">Credit (+)</SelectItem>
+                      <SelectItem value="DEBIT">Debit (-)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="adj-amt">Amount (INR)</Label>
@@ -203,11 +209,11 @@ export function MembersSection() {
                   required
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => setAdjustTarget(null)}>
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setAdjustTarget(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" className="w-full sm:w-auto" disabled={busy}>
                   {busy ? 'Applying...' : 'Confirm Adjustment'}
                 </Button>
               </div>
@@ -236,7 +242,7 @@ export function BidsSection() {
           <CardTitle>Game Entries &amp; Settlement Log</CardTitle>
           <CardDescription>Recent user entries across markets, sessions, and statuses.</CardDescription>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {(['', 'Pending', 'Won', 'Lost'] as const).map((s) => (
             <button
               key={s || 'ALL'}

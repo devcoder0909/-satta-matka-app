@@ -21,6 +21,7 @@ import {
   Copy,
   Crown,
   Dice2,
+  Filter,
   LineChart,
   Moon,
   Play,
@@ -32,7 +33,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { BRAND_TOKENS } from '@matka-king/shared';
-import { Card, StatusBadge } from '../components/UiPrimitives';
+import { AppSelectField, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -51,7 +52,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
   const { user, bootstrap, markets, refreshMarkets, refreshProfile } = useAuth();
   const brandTitle = (bootstrap?.brand.brandName || BRAND_TOKENS.brandName).toUpperCase();
   const [search, setSearch] = useState('');
-  const [filterCat, setFilterCat] = useState<'all' | 'day' | 'night'>('all');
+  const [filterCat, setFilterCat] = useState<'all' | 'open' | 'day' | 'night'>('all');
   const [showAllOpenGrid, setShowAllOpenGrid] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -63,7 +64,11 @@ export function HomeScreen({ navigation }: { navigation: any }) {
 
   const filtered = useMemo(() => {
     return markets.filter((m) => {
-      if (filterCat !== 'all' && m.category !== filterCat) return false;
+      if (filterCat === 'open') {
+        if (!(m.status === 'running' && (m.availability.openAllowed || m.availability.closeAllowed))) return false;
+      } else if (filterCat !== 'all' && m.category !== filterCat) {
+        return false;
+      }
       if (search.trim()) {
         const q = search.trim().toLowerCase();
         return m.market_name.toLowerCase().includes(q) || m.result.toLowerCase().includes(q);
@@ -307,34 +312,23 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           </View>
         </View>
 
-        {/* All Markets Filter Header */}
+        {/* All Markets Filter Toolbar with GPay Dropdown */}
         <View style={styles.sectionHeader}>
           <Text style={[styles.sectionTitle, { color: colors.inkPrimary }]}>All Markets</Text>
-          <View style={styles.catPills}>
-            {(['all', 'day', 'night'] as const).map((cat) => (
-              <Pressable
-                key={cat}
-                onPress={() => setFilterCat(cat)}
-                style={[
-                  styles.catPill,
-                  {
-                    backgroundColor: filterCat === cat ? colors.primarySoft : colors.card,
-                    borderColor: filterCat === cat ? colors.primaryBorder : colors.borderSubtle,
-                  },
-                ]}
-              >
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '700',
-                    color: filterCat === cat ? colors.onPrimarySoft : colors.inkMuted,
-                    textTransform: 'capitalize',
-                  }}
-                >
-                  {cat}
-                </Text>
-              </Pressable>
-            ))}
+          <View style={{ minWidth: 148, maxWidth: '58%' }}>
+            <AppSelectField
+              compact
+              title="Filter Markets"
+              value={filterCat}
+              leadingIcon={<Filter color={colors.accentBlue} size={14} />}
+              options={[
+                { value: 'all', label: `All (${markets.length})`, subtitle: 'Every Day & Night market' },
+                { value: 'open', label: `Open Now (${runningMarkets.length})`, subtitle: 'Currently accepting bids' },
+                { value: 'day', label: 'Day Markets', subtitle: 'Morning & afternoon sessions' },
+                { value: 'night', label: 'Night Markets', subtitle: 'Evening & night sessions' },
+              ]}
+              onSelect={(v) => setFilterCat(v as 'all' | 'open' | 'day' | 'night')}
+            />
           </View>
         </View>
       </View>
@@ -531,8 +525,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   searchInput: { flex: 1, fontSize: 14, height: '100%' },
-  circleBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  avatarTrigger: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  circleBtn: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  avatarTrigger: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },
   listHeaderWrap: { gap: 20, marginBottom: 14 },
   noticeBanner: { padding: 14, borderRadius: 16 },
@@ -618,10 +612,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   highlightLbl: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
   sectionTitle: { fontSize: 20, fontWeight: '700' },
-  catPills: { flexDirection: 'row', gap: 6 },
-  catPill: { minHeight: 36, paddingHorizontal: 14, borderRadius: 9999, borderWidth: 1, justifyContent: 'center' },
   marketCard: { gap: 14 },
   marketTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   marketTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },

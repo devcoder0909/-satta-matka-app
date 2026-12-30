@@ -66,7 +66,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                 Administrator Username
               </Label>
               <div className="relative">
-                <User className="absolute left-3.5 top-3.5 h-4 w-4 text-[#8E918F]" aria-hidden="true" />
+                <User className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9AA0A6]" aria-hidden="true" />
                 <Input
                   id="admin-user"
                   value={username}
@@ -83,7 +83,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                 Password
               </Label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3.5 h-4 w-4 text-[#8E918F]" aria-hidden="true" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9AA0A6]" aria-hidden="true" />
                 <Input
                   id="admin-pass"
                   type={showPass ? 'text' : 'password'}
@@ -98,7 +98,7 @@ export function LoginPage({ onSuccess }: LoginPageProps) {
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
                   aria-label={showPass ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-3 rounded-full p-1 text-[#8E918F] hover:text-[#E3E3E3] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#9AA0A6] hover:text-[#E3E3E3] cursor-pointer"
                 >
                   {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

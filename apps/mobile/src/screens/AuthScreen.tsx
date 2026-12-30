@@ -6,14 +6,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowRight, Crown, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react-native';
 import { BRAND_TOKENS } from '@matka-king/shared';
 import { mobileFetch } from '../api/client';
-import { AppButton, Card, StatusBadge } from '../components/UiPrimitives';
+import { AppButton, AppTextField, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type UserProfile } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -147,7 +146,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.brandHeader}>
             <View style={[styles.logoBox, { backgroundColor: colors.primarySoft }]}>
@@ -223,7 +222,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
                     style={[styles.demoBanner, { backgroundColor: colors.primarySoft }]}
                   >
                     <ShieldCheck color={colors.onPrimarySoft} size={20} />
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={{ fontWeight: '700', fontSize: 13, color: colors.onPrimarySoft }}>
                         Demo Verification Code: {demoHint}
                       </Text>
@@ -234,41 +233,36 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
                   </Pressable>
                 )}
 
-                <View style={styles.field}>
-                  <Text style={[styles.label, { color: colors.inkBody }]}>Verification Code</Text>
-                  <TextInput
-                    value={otpCode}
-                    onChangeText={(t) => setOtpCode(t.replace(/\D/g, '').slice(0, 6))}
-                    keyboardType="number-pad"
-                    placeholder="Enter 4-digit code"
-                    placeholderTextColor={colors.inkMuted}
-                    maxLength={6}
-                    style={[
-                      styles.input,
-                      styles.pinInput,
-                      { borderColor: colors.border, color: colors.inkPrimary, backgroundColor: colors.cardElevated },
-                    ]}
-                  />
-                </View>
+                <AppTextField
+                  label="Verification Code"
+                  value={otpCode}
+                  onChangeText={(t) => setOtpCode(t.replace(/\D/g, '').slice(0, 6))}
+                  keyboardType="number-pad"
+                  placeholder="Enter 4-digit code"
+                  maxLength={6}
+                  inputStyle={styles.pinInput}
+                />
 
                 {otpPurpose === 'reset_mpin' && (
-                  <View style={styles.field}>
-                    <Text style={[styles.label, { color: colors.inkBody }]}>New 4-Digit MPIN</Text>
-                    <TextInput
-                      value={mpin}
-                      onChangeText={(t) => setMpin(t.replace(/\D/g, '').slice(0, 4))}
-                      keyboardType="number-pad"
-                      secureTextEntry={!showPin}
-                      placeholder="••••"
-                      placeholderTextColor={colors.inkMuted}
-                      maxLength={4}
-                      style={[
-                        styles.input,
-                        styles.pinInput,
-                        { borderColor: colors.border, color: colors.inkPrimary, backgroundColor: colors.cardElevated },
-                      ]}
-                    />
-                  </View>
+                  <AppTextField
+                    label="New 4-Digit MPIN"
+                    value={mpin}
+                    onChangeText={(t) => setMpin(t.replace(/\D/g, '').slice(0, 4))}
+                    keyboardType="number-pad"
+                    secureTextEntry={!showPin}
+                    placeholder="••••"
+                    maxLength={4}
+                    inputStyle={styles.pinInput}
+                    rightAdornment={
+                      <Pressable
+                        onPress={() => setShowPin((v) => !v)}
+                        accessibilityLabel={showPin ? 'Hide MPIN' : 'Show MPIN'}
+                        style={styles.eyeBtn}
+                      >
+                        {showPin ? <EyeOff color={colors.inkMuted} size={18} /> : <Eye color={colors.inkMuted} size={18} />}
+                      </Pressable>
+                    }
+                  />
                 )}
 
                 <AppButton title="Verify & Continue" loading={loading} onPress={handleVerifyOtp} />
@@ -284,48 +278,31 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
             ) : (
               <View style={styles.formStack}>
                 {mode === 'SIGNUP' && (
-                  <View style={styles.field}>
-                    <Text style={[styles.label, { color: colors.inkBody }]}>Full Name</Text>
-                    <TextInput
-                      value={fullName}
-                      onChangeText={setFullName}
-                      placeholder="Enter your name"
-                      placeholderTextColor={colors.inkMuted}
-                      autoComplete="name"
-                      style={[
-                        styles.input,
-                        { borderColor: colors.border, color: colors.inkPrimary, backgroundColor: colors.cardElevated },
-                      ]}
-                    />
-                  </View>
+                  <AppTextField
+                    label="Full Name"
+                    value={fullName}
+                    onChangeText={setFullName}
+                    placeholder="Enter your name"
+                    autoComplete="name"
+                  />
                 )}
 
-                <View style={styles.field}>
-                  <Text style={[styles.label, { color: colors.inkBody }]}>Mobile Number</Text>
-                  <View style={[styles.phoneRow, { borderColor: colors.border, backgroundColor: colors.cardElevated }]}>
-                    <View style={[styles.prefixBox, { borderRightColor: colors.border }]}>
-                      <Text style={{ fontWeight: '700', color: colors.accentBlue }}>+91</Text>
-                    </View>
-                    <TextInput
-                      value={mobile}
-                      onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
-                      keyboardType="phone-pad"
-                      placeholder="10-digit mobile"
-                      placeholderTextColor={colors.inkMuted}
-                      maxLength={10}
-                      autoComplete="tel"
-                      style={[styles.phoneInput, { color: colors.inkPrimary }]}
-                    />
-                  </View>
-                </View>
+                <AppTextField
+                  label="Mobile Number"
+                  prefixText="+91"
+                  value={mobile}
+                  onChangeText={(t) => setMobile(t.replace(/\D/g, '').slice(0, 10))}
+                  keyboardType="phone-pad"
+                  placeholder="10-digit mobile"
+                  maxLength={10}
+                  autoComplete="tel"
+                />
 
                 {mode !== 'FORGOT' && (
-                  <View style={styles.field}>
-                    <View style={styles.rowBetween}>
-                      <Text style={[styles.label, { color: colors.inkBody }]}>
-                        {mode === 'LOGIN' ? '4-Digit MPIN' : 'Create 4-Digit MPIN'}
-                      </Text>
-                      {mode === 'LOGIN' && (
+                  <AppTextField
+                    label={mode === 'LOGIN' ? '4-Digit MPIN' : 'Create 4-Digit MPIN'}
+                    rightLabel={
+                      mode === 'LOGIN' ? (
                         <Pressable
                           hitSlop={10}
                           onPress={() => {
@@ -335,20 +312,17 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
                         >
                           <Text style={{ color: colors.accentBlue, fontSize: 12, fontWeight: '700' }}>Forgot MPIN?</Text>
                         </Pressable>
-                      )}
-                    </View>
-                    <View style={[styles.phoneRow, { borderColor: colors.border, backgroundColor: colors.cardElevated }]}>
-                      <TextInput
-                        value={mpin}
-                        onChangeText={(t) => setMpin(t.replace(/\D/g, '').slice(0, 4))}
-                        keyboardType="number-pad"
-                        secureTextEntry={!showPin}
-                        placeholder="••••"
-                        placeholderTextColor={colors.inkMuted}
-                        maxLength={4}
-                        autoComplete="password"
-                        style={[styles.phoneInput, styles.pinInput, { color: colors.inkPrimary }]}
-                      />
+                      ) : undefined
+                    }
+                    value={mpin}
+                    onChangeText={(t) => setMpin(t.replace(/\D/g, '').slice(0, 4))}
+                    keyboardType="number-pad"
+                    secureTextEntry={!showPin}
+                    placeholder="••••"
+                    maxLength={4}
+                    autoComplete="password"
+                    inputStyle={styles.pinInput}
+                    rightAdornment={
                       <Pressable
                         onPress={() => setShowPin((v) => !v)}
                         accessibilityLabel={showPin ? 'Hide MPIN' : 'Show MPIN'}
@@ -356,28 +330,21 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
                       >
                         {showPin ? <EyeOff color={colors.inkMuted} size={18} /> : <Eye color={colors.inkMuted} size={18} />}
                       </Pressable>
-                    </View>
-                  </View>
+                    }
+                  />
                 )}
 
                 {mode === 'SIGNUP' && (
-                  <View style={styles.field}>
-                    <Text style={[styles.label, { color: colors.inkBody }]}>Confirm 4-Digit MPIN</Text>
-                    <TextInput
-                      value={confirmMpin}
-                      onChangeText={(t) => setConfirmMpin(t.replace(/\D/g, '').slice(0, 4))}
-                      keyboardType="number-pad"
-                      secureTextEntry={!showPin}
-                      placeholder="••••"
-                      placeholderTextColor={colors.inkMuted}
-                      maxLength={4}
-                      style={[
-                        styles.input,
-                        styles.pinInput,
-                        { borderColor: colors.border, color: colors.inkPrimary, backgroundColor: colors.cardElevated },
-                      ]}
-                    />
-                  </View>
+                  <AppTextField
+                    label="Confirm 4-Digit MPIN"
+                    value={confirmMpin}
+                    onChangeText={(t) => setConfirmMpin(t.replace(/\D/g, '').slice(0, 4))}
+                    keyboardType="number-pad"
+                    secureTextEntry={!showPin}
+                    placeholder="••••"
+                    maxLength={4}
+                    inputStyle={styles.pinInput}
+                  />
                 )}
 
                 <AppButton
@@ -404,20 +371,13 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
-  container: { padding: 20, paddingTop: 28, gap: 18 },
+  container: { padding: 18, paddingTop: 24, paddingBottom: 32, gap: 18 },
   brandHeader: { alignItems: 'center', gap: 6 },
   logoBox: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   brandTitle: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
-  subtitle: { fontSize: 13, textAlign: 'center', maxWidth: 290 },
+  subtitle: { fontSize: 13, textAlign: 'center', maxWidth: 300 },
   formStack: { gap: 14 },
-  field: { gap: 6 },
-  label: { fontSize: 13, fontWeight: '600' },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  input: { height: 50, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, fontSize: 15 },
   pinInput: { fontSize: 18, fontWeight: '700', letterSpacing: 6, fontVariant: ['tabular-nums'] },
-  phoneRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 16, height: 50, overflow: 'hidden' },
-  prefixBox: { paddingHorizontal: 14, height: '100%', justifyContent: 'center', borderRightWidth: 1 },
-  phoneInput: { flex: 1, paddingHorizontal: 14, fontSize: 16, height: '100%' },
   eyeBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   errorBox: { borderRadius: 14, padding: 12, marginBottom: 14 },
   errorText: { fontSize: 13, fontWeight: '600' },
