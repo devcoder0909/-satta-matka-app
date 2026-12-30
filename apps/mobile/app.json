@@ -1,20 +1,23 @@
 {
   "expo": {
-    "name": "Matka King",
+    "name": "MATKA KING",
     "slug": "matka-king",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "matkaking",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "backgroundColor": "#131314",
     "splash": {
+      "image": "./assets/splash-icon.png",
       "backgroundColor": "#131314",
       "resizeMode": "contain"
     },
     "android": {
       "package": "com.matkaking.app",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#131314"
       },
       "edgeToEdgeEnabled": true,

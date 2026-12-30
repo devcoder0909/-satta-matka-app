@@ -11,7 +11,7 @@ import { apiRequest } from '@/lib/api';
 import { toast } from 'sonner';
 
 interface SettingsBundle {
-  brand: { brandName: string; tagline: string; brandColor: string; logoKey: string };
+  brand: { brandName: string; tagline: string; brandColor: string; logoKey: string; apkUrl?: string };
   authConfig: { mode: 'demo' | 'msg91' | 'firebase'; otpEnabled: boolean; demoCodeHint: string };
   rates: Record<string, string>;
   terms: { autoDep: string; manualDep: string; minWth: string; maxWth: string; noticeText: string; customTerms: string };
@@ -79,6 +79,62 @@ export function SettingsSection() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {/* Client White-Label Brand & APK */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>Client Brand &amp; APK Link</CardTitle>
+            <Badge variant="default">WHITE-LABEL</Badge>
+          </div>
+          <CardDescription>
+            Customize client identity shown across the Android app and shareable APK download link.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="brand-name">Brand Name</Label>
+              <Input
+                id="brand-name"
+                value={data.brand.brandName}
+                onChange={(e) => setData({ ...data, brand: { ...data.brand, brandName: e.target.value } })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="brand-tagline">Tagline</Label>
+              <Input
+                id="brand-tagline"
+                value={data.brand.tagline}
+                onChange={(e) => setData({ ...data, brand: { ...data.brand, tagline: e.target.value } })}
+              />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="brand-apk">Android APK Download URL</Label>
+            <Input
+              id="brand-apk"
+              placeholder="https://expo.dev/artifacts/eas/...apk"
+              value={data.brand.apkUrl || ''}
+              onChange={(e) => setData({ ...data, brand: { ...data.brand, apkUrl: e.target.value } })}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button onClick={() => saveSetting('brand_config', data.brand)} disabled={savingKey === 'brand_config'}>
+              <Save className="h-4 w-4" aria-hidden="true" /> Save Brand Config
+            </Button>
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-[#282A2F] px-4 text-sm font-semibold hover:bg-[#32353B]">
+              <Upload className="h-4 w-4" aria-hidden="true" /> Upload Brand Logo
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => e.target.files?.[0] && handleAssetUpload('logo', e.target.files[0])}
+              />
+            </label>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Auth & Demo Mode */}
       <Card>
         <CardHeader>
@@ -191,7 +247,7 @@ export function SettingsSection() {
             <Button onClick={() => saveSetting('payment_config', data.payment)} disabled={savingKey === 'payment_config'}>
               <Save className="h-4 w-4" aria-hidden="true" /> Save Payment Config
             </Button>
-            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold hover:bg-accent">
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-[#282A2F] px-4 text-sm font-semibold hover:bg-[#32353B]">
               <Upload className="h-4 w-4" aria-hidden="true" /> Upload QR
               <input
                 type="file"

@@ -25,6 +25,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react-native';
+import { BRAND_TOKENS } from '@matka-king/shared';
 import { Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
@@ -32,6 +33,7 @@ import { useAppTheme } from '../theme/theme';
 export function HomeScreen({ navigation }: { navigation: any }) {
   const { colors } = useAppTheme();
   const { user, bootstrap, markets, refreshMarkets, refreshProfile } = useAuth();
+  const brandTitle = (bootstrap?.brand.brandName || BRAND_TOKENS.brandName).toUpperCase();
   const [search, setSearch] = useState('');
   const [filterCat, setFilterCat] = useState<'all' | 'day' | 'night'>('all');
   const [refreshing, setRefreshing] = useState(false);
@@ -83,7 +85,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
             <View style={styles.walletTopRow}>
               <View style={styles.brandChip}>
                 <Crown color={colors.accentBlue} size={14} />
-                <Text style={[styles.brandChipTxt, { color: colors.accentBlue }]}>MATKA KING</Text>
+                <Text style={[styles.brandChipTxt, { color: colors.accentBlue }]}>{brandTitle}</Text>
               </View>
               <StatusBadge label={`+91 ${user.mobile}`} tone="neutral" />
             </View>
@@ -121,7 +123,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
             <View style={{ flex: 1, gap: 6 }}>
               <View style={styles.brandChip}>
                 <Crown color={colors.accentBlue} size={14} />
-                <Text style={[styles.brandChipTxt, { color: colors.accentBlue }]}>MATKA KING</Text>
+                <Text style={[styles.brandChipTxt, { color: colors.accentBlue }]}>{brandTitle}</Text>
               </View>
               <Text style={[styles.spotlightTitle, { color: colors.inkPrimary }]}>
                 Fast results.{'\n'}Instant wallet.

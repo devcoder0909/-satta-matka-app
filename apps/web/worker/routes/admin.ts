@@ -790,7 +790,13 @@ adminRoutes.get('/bids', async (c) => {
 adminRoutes.get('/settings', async (c) => {
   const db = c.env.DB;
   const [brand, authConfig, rates, terms, payment, withdrawal, availability] = await Promise.all([
-    getSettingJson<BrandConfig>(db, 'brand_config', { brandName: 'MATKA KING', tagline: 'play. verify. win.', brandColor: '#C31E26', logoKey: '' }),
+    getSettingJson<BrandConfig>(db, 'brand_config', {
+      brandName: 'MATKA KING',
+      tagline: 'play. verify. win.',
+      brandColor: '#A8C7FA',
+      logoKey: '',
+      apkUrl: '',
+    }),
     getSettingJson<AuthConfig>(db, 'auth_config', { mode: 'demo', otpEnabled: true, demoCodeHint: '1234' }),
     loadGameRates(db).catch(() => DEFAULT_GAME_RATES),
     getSettingJson<TermsRulesConfig>(db, 'terms_rules', { autoDep: '100', manualDep: '500', minWth: '500', maxWth: '99999', noticeText: '', customTerms: '' }),

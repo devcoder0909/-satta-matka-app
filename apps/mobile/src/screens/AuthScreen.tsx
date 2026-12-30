@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowRight, Crown, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react-native';
+import { BRAND_TOKENS } from '@matka-king/shared';
 import { mobileFetch } from '../api/client';
 import { AppButton, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type UserProfile } from '../context/AuthContext';
@@ -153,7 +154,16 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
               <Crown color={colors.onPrimarySoft} size={28} />
             </View>
             <Text style={[styles.brandTitle, { color: colors.inkPrimary }]}>
-              MATKA <Text style={{ color: colors.accentBlue }}>KING</Text>
+              {(() => {
+                const parts = (bootstrap?.brand.brandName || BRAND_TOKENS.brandName).toUpperCase().split(/\s+/);
+                if (parts.length <= 1) return parts[0];
+                const last = parts.pop();
+                return (
+                  <>
+                    {parts.join(' ')} <Text style={{ color: colors.accentBlue }}>{last}</Text>
+                  </>
+                );
+              })()}
             </Text>
             <Text style={[styles.subtitle, { color: colors.inkMuted }]}>
               {mode === 'LOGIN'

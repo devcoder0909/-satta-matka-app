@@ -17,7 +17,7 @@ export interface UserProfile {
 }
 
 export interface BootstrapData {
-  brand: { brandName: string; tagline: string; brandColor: string; logoUrl: string | null };
+  brand: { brandName: string; tagline: string; brandColor: string; logoUrl: string | null; apkUrl?: string };
   auth: { mode: 'demo' | 'msg91' | 'firebase'; otpEnabled: boolean; demoMode: boolean };
   rates: GameRatesMap;
   games: MarketGameDefinition[];

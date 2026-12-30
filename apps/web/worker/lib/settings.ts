@@ -7,6 +7,7 @@ export interface BrandConfig {
   tagline: string;
   brandColor: string;
   logoKey: string;
+  apkUrl?: string;
 }
 
 export interface AuthConfig {

@@ -1,0 +1,17 @@
+{
+  "clientName": "MATKA KING",
+  "slug": "matka-king",
+  "tagline": "play. verify. win.",
+  "androidPackage": "com.matkaking.app",
+  "scheme": "matkaking",
+  "workerName": "matka-king-platform",
+  "d1DatabaseName": "matka-king-db",
+  "d1DatabaseId": "00000000-0000-4000-8000-000000000000",
+  "r2BucketName": "matka-king-assets",
+  "apiUrl": "http://10.0.2.2:5173",
+  "authMode": "demo",
+  "upiId": "matkaking@upi",
+  "payeeName": "Matka King Desk",
+  "supportWhatsapp": "91XXXXXXXXXX",
+  "apkUrl": ""
+}

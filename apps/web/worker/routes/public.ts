@@ -22,8 +22,9 @@ publicRoutes.get('/bootstrap', async (c) => {
     getSettingJson<BrandConfig>(db, 'brand_config', {
       brandName: 'MATKA KING',
       tagline: 'play. verify. win.',
-      brandColor: '#C31E26',
+      brandColor: '#A8C7FA',
       logoKey: '',
+      apkUrl: '',
     }),
     getSettingJson<AuthConfig>(db, 'auth_config', {
       mode: (c.env.AUTH_MODE as AuthConfig['mode']) || 'demo',
