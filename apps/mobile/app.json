@@ -7,20 +7,13 @@
     "scheme": "matkaking",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
     "backgroundColor": "#131314",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "backgroundColor": "#131314",
-      "resizeMode": "contain"
-    },
     "android": {
       "package": "com.matkaking.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#131314"
       },
-      "edgeToEdgeEnabled": true,
       "permissions": [
         "USE_BIOMETRIC",
         "USE_FINGERPRINT",
