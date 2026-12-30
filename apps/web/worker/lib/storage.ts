@@ -39,9 +39,9 @@ export async function putStoredAsset(
     return;
   }
 
-  // Keep D1 fallback rows safely under D1's per-value limit
-  if (bytes.byteLength > 750 * 1024) {
-    throw new Error('Image must be under 750 KB when using D1 storage (enable R2 for larger files).');
+  // Keep D1 fallback rows safely under D1's 2 MB per-row limit (base64 adds ~33% overhead)
+  if (bytes.byteLength > 1200 * 1024) {
+    throw new Error('Image must be under 1.2 MB. Try a smaller or compressed image.');
   }
 
   const encoded = bytesToBase64(bytes);

@@ -100,7 +100,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
   async function pickScreenshot() {
     const res = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      quality: 0.85,
+      quality: 0.5,
     });
     if (!res.canceled && res.assets[0]) {
       setImageUri(res.assets[0].uri);

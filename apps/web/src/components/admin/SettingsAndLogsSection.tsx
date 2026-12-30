@@ -82,11 +82,41 @@ export function SettingsSection() {
     }
   }
 
-  async function handleAssetUpload(kind: 'qr' | 'logo', file: File) {
-    const form = new FormData();
-    form.append('kind', kind);
-    form.append('file', file);
+  async function compressImageForUpload(file: File): Promise<File> {
+    if (file.size <= 450 * 1024 || !file.type.startsWith('image/')) return file;
+    const imgUrl = URL.createObjectURL(file);
     try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Could not decode image.'));
+        el.src = imgUrl;
+      });
+      const maxDim = 1024;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/webp', 0.82)
+      );
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), { type: 'image/webp' });
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
+  }
+
+  async function handleAssetUpload(kind: 'qr' | 'logo', rawFile: File) {
+    try {
+      const file = await compressImageForUpload(rawFile);
+      const form = new FormData();
+      form.append('kind', kind);
+      form.append('file', file);
       const res = await apiRequest<{ key: string }>('/api/v1/admin/settings/upload', {
         method: 'POST',
         body: form,
