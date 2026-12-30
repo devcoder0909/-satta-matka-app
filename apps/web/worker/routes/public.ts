@@ -12,6 +12,7 @@ import {
   type ServiceAvailabilityConfig,
   type TermsRulesConfig,
 } from '../lib/settings.ts';
+import { getStoredAsset } from '../lib/storage.ts';
 import type { AppHonoEnv } from '../types.ts';
 
 export const publicRoutes = new Hono<AppHonoEnv>();
@@ -157,11 +158,7 @@ publicRoutes.get('/assets/:key{.+}', async (c) => {
   if (!key.startsWith('brand-assets/') && !key.startsWith('payment-qr/')) {
     return c.json({ status: 'error', message: 'Forbidden asset path.' }, 403);
   }
-  const obj = await c.env.ASSETS_BUCKET.get(key);
-  if (!obj) return c.json({ status: 'error', message: 'Asset not found.' }, 404);
-
-  const headers = new Headers();
-  obj.writeHttpMetadata(headers);
-  headers.set('Cache-Control', 'public, max-age=3600');
-  return new Response(obj.body, { headers });
+  const res = await getStoredAsset(c.env, key, 'public, max-age=3600');
+  if (!res) return c.json({ status: 'error', message: 'Asset not found.' }, 404);
+  return res;
 });

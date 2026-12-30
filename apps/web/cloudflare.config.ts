@@ -21,7 +21,6 @@ export default defineConfig({
       DEMO_OTP_CODE: bindings.text('1234'),
       DEMO_ADMIN_USER: bindings.text('admin'),
       DB: bindings.d1({ id: 'a779c29b-0166-43fd-ab4c-63a72791f6ff', name: 'matka-king-db' }),
-      ASSETS_BUCKET: bindings.r2({ name: 'matka-king-assets' }),
       JWT_SECRET: bindings.secret(),
       DATA_ENCRYPTION_KEY: bindings.secret(),
       DEMO_ADMIN_PASSWORD: bindings.secret(),

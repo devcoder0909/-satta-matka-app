@@ -8,7 +8,7 @@
   "d1DatabaseName": "matka-king-db",
   "d1DatabaseId": "a779c29b-0166-43fd-ab4c-63a72791f6ff",
   "r2BucketName": "matka-king-assets",
-  "apiUrl": "http://10.0.2.2:5173",
+  "apiUrl": "https://satta-matka-app.tushar-ikontel.workers.dev",
   "authMode": "demo",
   "upiId": "matkaking@upi",
   "payeeName": "Matka King Desk",

@@ -10,6 +10,7 @@ import {
 } from '@matka-king/shared';
 import { decryptJson, encryptJson, randomId, sha256Hex } from '../lib/crypto.ts';
 import { marketBidError, nowIstDateStr } from '../lib/ist-time.ts';
+import { putStoredAsset } from '../lib/storage.ts';
 import {
   getSettingJson,
   loadWithdrawalConfig,
@@ -442,11 +443,11 @@ playerRoutes.post('/deposits/upload', async (c) => {
   }
 
   const key = `deposit-proofs/${customer.mobile}/${randomId('IMG_', 12)}.${ext}`;
-  await c.env.ASSETS_BUCKET.put(key, bytes, {
-    httpMetadata: {
-      contentType: ext === 'jpg' ? 'image/jpeg' : `image/${ext}`,
-    },
-  });
+  try {
+    await putStoredAsset(c.env, key, bytes, ext === 'jpg' ? 'image/jpeg' : `image/${ext}`);
+  } catch (err) {
+    return c.json({ status: 'error', message: err instanceof Error ? err.message : 'Upload failed.' }, 422);
+  }
 
   return c.json({ status: 'success', screenshotKey: key });
 });

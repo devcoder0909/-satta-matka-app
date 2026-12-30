@@ -14,6 +14,7 @@ import {
 import { decryptJson, randomId } from '../lib/crypto.ts';
 import { processPendingPushJobs } from '../lib/fcm.ts';
 import { nowIstDateStr } from '../lib/ist-time.ts';
+import { getStoredAsset, putStoredAsset } from '../lib/storage.ts';
 import {
   getSettingJson,
   loadGameRates,
@@ -684,12 +685,9 @@ adminRoutes.post('/transactions/action', async (c) => {
 
 adminRoutes.get('/uploads/:key{.+}', async (c) => {
   const key = decodeURIComponent(c.req.param('key'));
-  const obj = await c.env.ASSETS_BUCKET.get(key);
-  if (!obj) return c.json({ status: 'error', message: 'File not found.' }, 404);
-  const headers = new Headers();
-  obj.writeHttpMetadata(headers);
-  headers.set('Cache-Control', 'private, max-age=300');
-  return new Response(obj.body, { headers });
+  const res = await getStoredAsset(c.env, key, 'private, max-age=300');
+  if (!res) return c.json({ status: 'error', message: 'File not found.' }, 404);
+  return res;
 });
 
 // ================= MEMBERS, BIDS, SETTINGS, ANNOUNCEMENTS, AUDIT =================
@@ -835,9 +833,11 @@ adminRoutes.post('/settings/upload', async (c) => {
     return c.json({ status: 'error', message: 'Upload a PNG, JPEG, or WebP image under 3 MB.' }, 422);
   }
   const key = `${kind}/${randomId('ASSET_', 8)}.png`;
-  await c.env.ASSETS_BUCKET.put(key, await file.arrayBuffer(), {
-    httpMetadata: { contentType: file.type || 'image/png' },
-  });
+  try {
+    await putStoredAsset(c.env, key, await file.arrayBuffer(), file.type || 'image/png');
+  } catch (err) {
+    return c.json({ status: 'error', message: err instanceof Error ? err.message : 'Upload failed.' }, 422);
+  }
   await logAudit(c.env.DB, admin.username, 'UPLOAD_ASSET', kind, key);
   return c.json({ status: 'success', key, url: `/api/v1/public/assets/${encodeURIComponent(key)}` });
 });
