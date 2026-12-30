@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { BarChart3, Moon, Plus, RefreshCw, Search, ShieldAlert, Sun, Trophy } from 'lucide-react';
+import { BarChart3, Moon, Pencil, Plus, RefreshCw, Search, ShieldAlert, Sun, Trash2, Trophy } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -57,6 +57,16 @@ export function MarketManagerSection({
     openTime: '10:00 AM',
     closeTime: '12:00 PM',
   });
+
+  const [editMarket, setEditMarket] = React.useState<AdminMarketRow | null>(null);
+  const [editForm, setEditForm] = React.useState({
+    marketName: '',
+    category: 'day' as 'day' | 'night',
+    openTime: '',
+    closeTime: '',
+    status: 'running' as 'running' | 'closed',
+  });
+  const [deleteMarket, setDeleteMarket] = React.useState<AdminMarketRow | null>(null);
 
   const [resultMarket, setResultMarket] = React.useState<AdminMarketRow | null>(null);
   const [resultForm, setResultForm] = React.useState({
@@ -164,6 +174,59 @@ export function MarketManagerSection({
     }
   }
 
+  function openEditDialog(m: AdminMarketRow) {
+    setEditMarket(m);
+    setEditForm({
+      marketName: m.market_name,
+      category: m.category,
+      openTime: m.open_time,
+      closeTime: m.close_time,
+      status: m.status,
+    });
+  }
+
+  async function handleUpdateMarket(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editMarket) return;
+    setBusy(true);
+    try {
+      const res = await apiRequest<{ message?: string }>(`/api/v1/admin/markets/${editMarket.market_id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          marketName: editForm.marketName.trim().toUpperCase(),
+          category: editForm.category,
+          openTime: editForm.openTime.trim().toUpperCase(),
+          closeTime: editForm.closeTime.trim().toUpperCase(),
+          status: editForm.status,
+        }),
+      });
+      toast.success(res.message || `${editForm.marketName.toUpperCase()} updated.`);
+      setEditMarket(null);
+      onReload();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update market.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteMarket() {
+    if (!deleteMarket) return;
+    setBusy(true);
+    try {
+      const res = await apiRequest<{ message?: string }>(`/api/v1/admin/markets/${deleteMarket.market_id}`, {
+        method: 'DELETE',
+      });
+      toast.success(res.message || `${deleteMarket.market_name} deleted.`);
+      setDeleteMarket(null);
+      onReload();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete market.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <Card>
@@ -254,9 +317,30 @@ export function MarketManagerSection({
                     </button>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button size="sm" variant="outline" onClick={() => openResultDrawer(m)}>
-                      <Trophy className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Declare / Exposure
-                    </Button>
+                    <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                      <Button size="sm" variant="outline" onClick={() => openResultDrawer(m)}>
+                        <Trophy className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Declare / Exposure
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openEditDialog(m)}
+                        aria-label={`Edit ${m.market_name}`}
+                        title="Edit market"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30"
+                        onClick={() => setDeleteMarket(m)}
+                        aria-label={`Delete ${m.market_name}`}
+                        title="Delete market"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -334,6 +418,118 @@ export function MarketManagerSection({
               </Button>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Market Modal */}
+      <Dialog open={Boolean(editMarket)} onOpenChange={(open) => !open && setEditMarket(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Market</DialogTitle>
+            <DialogDescription>
+              Update market name, category, IST session hours, or status.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleUpdateMarket} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-mkt-name">Market Name</Label>
+              <Input
+                id="edit-mkt-name"
+                value={editForm.marketName}
+                onChange={(e) => setEditForm({ ...editForm, marketName: e.target.value })}
+                placeholder="e.g. KALYAN MORNING"
+                required
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-mkt-cat">Category</Label>
+                <Select
+                  value={editForm.category}
+                  onValueChange={(val) => setEditForm({ ...editForm, category: val as 'day' | 'night' })}
+                >
+                  <SelectTrigger id="edit-mkt-cat">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="day">Day Market</SelectItem>
+                    <SelectItem value="night">Night Market</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-mkt-status">Status</Label>
+                <Select
+                  value={editForm.status}
+                  onValueChange={(val) => setEditForm({ ...editForm, status: val as 'running' | 'closed' })}
+                >
+                  <SelectTrigger id="edit-mkt-status">
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="running">Running</SelectItem>
+                    <SelectItem value="closed">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-mkt-open">Open Time (IST)</Label>
+                <Input
+                  id="edit-mkt-open"
+                  value={editForm.openTime}
+                  onChange={(e) => setEditForm({ ...editForm, openTime: e.target.value })}
+                  placeholder="10:00 AM"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-mkt-close">Close Time (IST)</Label>
+                <Input
+                  id="edit-mkt-close"
+                  value={editForm.closeTime}
+                  onChange={(e) => setEditForm({ ...editForm, closeTime: e.target.value })}
+                  placeholder="12:00 PM"
+                  required
+                />
+              </div>
+            </div>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setEditMarket(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" className="w-full sm:w-auto" disabled={busy}>
+                {busy ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Market Confirmation Modal */}
+      <Dialog open={Boolean(deleteMarket)} onOpenChange={(open) => !open && setDeleteMarket(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {deleteMarket?.market_name}?</DialogTitle>
+            <DialogDescription>
+              This permanently removes <strong>{deleteMarket?.market_name}</strong> from the market list. Existing bid and result history remain in the database.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setDeleteMarket(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              className="w-full sm:w-auto"
+              disabled={busy}
+              onClick={handleDeleteMarket}
+            >
+              {busy ? 'Deleting...' : 'Delete Market'}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 

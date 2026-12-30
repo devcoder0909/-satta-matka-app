@@ -118,15 +118,16 @@ adminRoutes.put('/markets/:id', async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = z
     .object({
+      marketName: z.string().trim().min(2).max(80).transform((s) => s.toUpperCase()).optional(),
       category: z.enum(['day', 'night']).optional(),
-      openTime: z.string().trim().regex(/^\d{1,2}:\d{2}\s*(AM|PM)$/i).optional(),
-      closeTime: z.string().trim().regex(/^\d{1,2}:\d{2}\s*(AM|PM)$/i).optional(),
+      openTime: z.string().trim().regex(/^\d{1,2}:\d{2}\s*(AM|PM)$/i, 'Use HH:MM AM/PM').optional(),
+      closeTime: z.string().trim().regex(/^\d{1,2}:\d{2}\s*(AM|PM)$/i, 'Use HH:MM AM/PM').optional(),
       status: z.enum(['running', 'closed']).optional(),
     })
     .safeParse(body);
 
   if (!parsed.success || !Number.isInteger(id)) {
-    return c.json({ status: 'error', message: 'Invalid market update.' }, 422);
+    return c.json({ status: 'error', message: parsed.success ? 'Invalid market ID.' : (parsed.error.issues[0]?.message ?? 'Invalid market update.') }, 422);
   }
 
   const current = await c.env.DB.prepare('SELECT * FROM markets WHERE market_id = ? LIMIT 1')
@@ -135,18 +136,33 @@ adminRoutes.put('/markets/:id', async (c) => {
   if (!current) return c.json({ status: 'error', message: 'Market not found.' }, 404);
 
   const d = parsed.data;
-  await c.env.DB.prepare('UPDATE markets SET category = ?, open_time = ?, close_time = ?, status = ? WHERE market_id = ?')
-    .bind(
-      d.category ?? current.category,
-      (d.openTime ?? current.open_time).toUpperCase(),
-      (d.closeTime ?? current.close_time).toUpperCase(),
-      d.status ?? current.status,
-      id
-    )
-    .run();
+  const nextName = d.marketName ?? current.market_name;
+  try {
+    await c.env.DB.prepare('UPDATE markets SET market_name = ?, category = ?, open_time = ?, close_time = ?, status = ? WHERE market_id = ?')
+      .bind(
+        nextName,
+        d.category ?? current.category,
+        (d.openTime ?? current.open_time).toUpperCase(),
+        (d.closeTime ?? current.close_time).toUpperCase(),
+        d.status ?? current.status,
+        id
+      )
+      .run();
+  } catch {
+    return c.json({ status: 'error', message: 'Market name already exists.' }, 409);
+  }
 
-  await logAudit(c.env.DB, admin.username, 'UPDATE_MARKET', current.market_name, JSON.stringify(d));
-  return c.json({ status: 'success', message: 'Market updated.' });
+  if (nextName !== current.market_name) {
+    await c.env.DB.batch([
+      c.env.DB.prepare('UPDATE user_bids SET market_name = ? WHERE UPPER(market_name) = ?').bind(nextName, current.market_name.toUpperCase()),
+      c.env.DB.prepare('UPDATE market_results SET market_name = ? WHERE UPPER(market_name) = ?').bind(nextName, current.market_name.toUpperCase()),
+    ]).catch(() => {
+      // Non-fatal if history tables differ
+    });
+  }
+
+  await logAudit(c.env.DB, admin.username, 'UPDATE_MARKET', nextName, JSON.stringify(d));
+  return c.json({ status: 'success', message: `${nextName} updated.` });
 });
 
 adminRoutes.delete('/markets/:id', async (c) => {
