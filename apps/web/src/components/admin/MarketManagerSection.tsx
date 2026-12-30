@@ -276,83 +276,92 @@ export function MarketManagerSection({
             </div>
           </div>
 
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Market</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Schedule (IST)</TableHead>
-                <TableHead>Live Result</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((m) => (
-                <TableRow key={m.market_id}>
-                  <TableCell className="font-semibold">{m.market_name}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="capitalize">
-                      {m.category === 'day' ? (
-                        <Sun className="h-3 w-3 text-amber-500" aria-hidden="true" />
-                      ) : (
-                        <Moon className="h-3 w-3 text-indigo-500" aria-hidden="true" />
-                      )}
-                      {m.category}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="tabular-nums text-xs text-muted-foreground">
-                    {m.open_time} – {m.close_time}
-                  </TableCell>
-                  <TableCell>
-                    <code className="rounded-md bg-muted px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
-                      {m.result}
-                    </code>
-                  </TableCell>
-                  <TableCell>
-                    <button type="button" onClick={() => toggleMarketStatus(m)} className="cursor-pointer">
-                      <Badge variant={m.status === 'running' ? 'success' : 'secondary'}>
-                        {m.status === 'running' ? 'Running' : 'Closed'}
+          <div className="w-full overflow-x-auto rounded-xl border border-[#444746]/40">
+            <Table className="min-w-[740px]">
+              <TableHeader>
+                <TableRow className="border-[#444746]/50">
+                  <TableHead className="whitespace-nowrap">Market</TableHead>
+                  <TableHead className="whitespace-nowrap">Category</TableHead>
+                  <TableHead className="whitespace-nowrap">Schedule (IST)</TableHead>
+                  <TableHead className="whitespace-nowrap">Live Result</TableHead>
+                  <TableHead className="whitespace-nowrap">Status</TableHead>
+                  <TableHead className="w-[1%] whitespace-nowrap text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((m) => (
+                  <TableRow key={m.market_id} className="border-[#444746]/40 align-middle">
+                    <TableCell className="whitespace-nowrap font-semibold">{m.market_name}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <Badge variant="outline" className="capitalize">
+                        {m.category === 'day' ? (
+                          <Sun className="h-3 w-3 text-amber-500" aria-hidden="true" />
+                        ) : (
+                          <Moon className="h-3 w-3 text-indigo-500" aria-hidden="true" />
+                        )}
+                        {m.category}
                       </Badge>
-                    </button>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                      <Button size="sm" variant="outline" onClick={() => openResultDrawer(m)}>
-                        <Trophy className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Declare / Exposure
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openEditDialog(m)}
-                        aria-label={`Edit ${m.market_name}`}
-                        title="Edit market"
-                      >
-                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30"
-                        onClick={() => setDeleteMarket(m)}
-                        aria-label={`Delete ${m.market_name}`}
-                        title="Delete market"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {filtered.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    No matching markets found.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums text-xs text-muted-foreground">
+                      {m.open_time} – {m.close_time}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <code className="inline-block rounded-md bg-muted px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
+                        {m.result}
+                      </code>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <button type="button" onClick={() => toggleMarketStatus(m)} className="cursor-pointer">
+                        <Badge variant={m.status === 'running' ? 'success' : 'secondary'}>
+                          {m.status === 'running' ? 'Running' : 'Closed'}
+                        </Badge>
+                      </button>
+                    </TableCell>
+                    <TableCell className="w-[1%] whitespace-nowrap text-right">
+                      <div className="inline-flex flex-nowrap items-center justify-end gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 rounded-full px-3 text-xs font-semibold shrink-0"
+                          onClick={() => openResultDrawer(m)}
+                          title="Declare results & inspect live exposure"
+                        >
+                          <Trophy className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> Results
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="h-8 w-8 rounded-full shrink-0"
+                          onClick={() => openEditDialog(m)}
+                          aria-label={`Edit ${m.market_name}`}
+                          title="Edit market"
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="h-8 w-8 rounded-full shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30"
+                          onClick={() => setDeleteMarket(m)}
+                          aria-label={`Delete ${m.market_name}`}
+                          title="Delete market"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {filtered.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      No matching markets found.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
