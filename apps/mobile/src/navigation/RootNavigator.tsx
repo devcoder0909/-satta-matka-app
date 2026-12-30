@@ -4,11 +4,11 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, LineChart, ReceiptText, User, Wallet } from 'lucide-react-native';
+import { Home, ReceiptText, User, Wallet } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 import { AuthScreen } from '../screens/AuthScreen';
-import { ChartDetailScreen, ChartsScreen, NotificationsScreen, WinRatesScreen } from '../screens/ChartsAndInfoScreens';
+import { NotificationsScreen, WinRatesScreen } from '../screens/ChartsAndInfoScreens';
 import { DepositScreen } from '../screens/DepositScreen';
 import { GamePickerScreen } from '../screens/GamePickerScreen';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -160,22 +160,6 @@ function MainTabs() {
         }}
       />
       <Tab.Screen
-        name="ChartsTab"
-        component={ChartsScreen}
-        options={{
-          title: 'Charts',
-          tabBarIcon: ({ focused }) => (
-            <NavPillIcon
-              focused={focused}
-              icon={LineChart}
-              activeBg={colors.primarySoft}
-              activeColor={colors.onPrimarySoft}
-              inactiveColor={colors.inkMuted}
-            />
-          ),
-        }}
-      />
-      <Tab.Screen
         name="ProfileTab"
         component={ProfileScreen}
         options={{
@@ -239,7 +223,6 @@ export function RootNavigator() {
         <Stack.Screen name="PlayBid" component={PlayBidScreen} />
         <Stack.Screen name="Deposit" component={DepositScreen} />
         <Stack.Screen name="Withdraw" component={WithdrawScreen} />
-        <Stack.Screen name="ChartDetail" component={ChartDetailScreen} />
         <Stack.Screen name="WinRates" component={WinRatesScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="BankDetails" component={BankDetailsScreen} />
