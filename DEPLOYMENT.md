@@ -4,6 +4,22 @@ Deploy the entire **Matka King** platform (Cloudflare Worker API + SaaS Admin Co
 
 ## 1. Backend, Database, Storage & SaaS Admin (Cloudflare Free)
 
+### Option A: Cloudflare Dashboard (GitHub Auto-Deploy / Workers Builds)
+
+If you connect this repository to **Cloudflare Workers Builds**, do **not** run `npx wrangler deploy` from the monorepo root. Set these exact values under **Settings → Build → Build configuration**:
+
+| Setting | Value |
+| :--- | :--- |
+| **Root directory** | `apps/web` |
+| **Build command** | `npm run build` |
+| **Deploy command** | `npx cf deploy --prebuilt` |
+
+*(If keeping Root directory as `/`, set Build command to `npm run build:web` and Deploy command to `npx --workspace=apps/web cf deploy --prebuilt`.)*
+
+Before your first live request succeeds, also create your D1 database + R2 bucket (Step 2–3 below), update the real D1 `uuid` in `apps/web/cloudflare.config.ts`, and add `JWT_SECRET`, `DATA_ENCRYPTION_KEY`, and `DEMO_ADMIN_PASSWORD` under **Settings → Variables and Secrets**.
+
+### Option B: Deploy from Terminal (`cf` CLI)
+
 1. **Authenticate `cf` CLI** (from `apps/web`):
    ```powershell
    cd apps/web

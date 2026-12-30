@@ -11,6 +11,7 @@
     "dev:web": "npm --workspace=apps/web run dev",
     "dev:mobile": "npm --workspace=apps/mobile run start",
     "build:web": "npm --workspace=apps/web run build",
+    "deploy:web": "npm --workspace=apps/web run deploy",
     "test:shared": "npm --workspace=packages/shared run test",
     "test:web": "npm --workspace=apps/web run test",
     "test": "npm run test:shared && npm run test:web",
