@@ -85,7 +85,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
     (async () => {
       await loadSavedBaseUrl();
-      await Promise.all([refreshBootstrap().catch(() => {}), refreshMarkets().catch(() => {})]);
+      // Start public data immediately in background — never block first paint on network
+      const publicTask = Promise.allSettled([refreshBootstrap(), refreshMarkets()]);
+
       const stored = await getStoredTokens();
       if (stored.accessToken && stored.refreshToken) {
         try {
@@ -106,7 +108,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await clearStoredTokens();
         }
       }
+      // Show app shell immediately once local auth check completes
       if (mounted) setInitializing(false);
+      await publicTask;
     })();
     return () => {
       mounted = false;

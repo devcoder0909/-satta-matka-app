@@ -565,37 +565,29 @@ export function HomeScreen({ navigation }: { navigation: any }) {
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
-      {/* GPay Pill Search Header */}
+      {/* GPay Pill Search Header — opens dedicated full-page Search screen */}
       <View style={[styles.topBar, { backgroundColor: colors.canvas }]}>
-        <View
-          style={[
+        <Pressable
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            navigation.navigate('Search');
+          }}
+          accessibilityLabel="Search markets and games"
+          style={({ pressed }) => [
             styles.searchCapsule,
             {
               backgroundColor: colors.card,
-              borderColor: searchFocused ? colors.accentBlue : colors.borderSubtle,
-              borderWidth: searchFocused ? 1.5 : 1,
+              borderColor: colors.borderSubtle,
+              borderWidth: 1,
+              opacity: pressed ? 0.85 : 1,
             },
           ]}
         >
-          <Search color={searchFocused ? colors.accentBlue : colors.inkMuted} size={18} />
-          <TextInput
-            value={search}
-            onChangeText={setSearch}
-            onFocus={() => setSearchFocused(true)}
-            onBlur={() => setSearchFocused(false)}
-            placeholder="Search markets and games"
-            placeholderTextColor={colors.inkMuted}
-            returnKeyType="search"
-            autoCorrect={false}
-            autoCapitalize="none"
-            style={[styles.searchInput, { color: colors.inkPrimary }]}
-          />
-          {search.length > 0 && (
-            <Pressable onPress={() => setSearch('')} hitSlop={12} accessibilityLabel="Clear search">
-              <X color={colors.inkMuted} size={17} />
-            </Pressable>
-          )}
-        </View>
+          <Search color={colors.inkMuted} size={18} />
+          <Text style={[styles.searchPlaceholder, { color: colors.inkMuted }]} numberOfLines={1}>
+            Search markets and games
+          </Text>
+        </Pressable>
 
         <Pressable
           onPress={() => navigation.navigate('Notifications')}
@@ -697,6 +689,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   searchInput: { flex: 1, fontSize: 14, height: '100%' },
+  searchPlaceholder: { flex: 1, fontSize: 14 },
   circleBtn: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   avatarTrigger: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: 16, paddingBottom: 32, paddingTop: 4 },

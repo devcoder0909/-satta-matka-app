@@ -13,8 +13,9 @@ import { DepositScreen } from '../screens/DepositScreen';
 import { GamePickerScreen } from '../screens/GamePickerScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PlayBidScreen } from '../screens/PlayBidScreen';
-import { BankDetailsScreen, ChangeMpinScreen, ProfileScreen } from '../screens/ProfileAndBankScreens';
+import { ProfileScreen, BankDetailsScreen, ChangeMpinScreen } from '../screens/ProfileAndBankScreens';
 import { QuickUnlockScreen } from '../screens/QuickUnlockScreen';
+import { SearchScreen } from '../screens/SearchScreen';
 import { BidsScreen, WalletScreen } from '../screens/WalletAndBidsScreens';
 import { WithdrawScreen } from '../screens/WithdrawScreen';
 
@@ -218,6 +219,7 @@ export function RootNavigator() {
         }}
       >
         <Stack.Screen name="Main" component={MainTabs} />
+        <Stack.Screen name="Search" component={SearchScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="Auth" component={AuthScreen} />
         <Stack.Screen name="GamePicker" component={GamePickerScreen} />
         <Stack.Screen name="PlayBid" component={PlayBidScreen} />
