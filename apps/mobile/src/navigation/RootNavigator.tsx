@@ -1,8 +1,9 @@
-import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, LineChart, ReceiptText, User, Wallet } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
@@ -28,39 +29,85 @@ function NavPillIcon({
   inactiveColor,
 }: {
   focused: boolean;
-  icon: React.ComponentType<{ color?: string; size?: number }>;
+  icon: React.ComponentType<{ color?: string; size?: number; strokeWidth?: number }>;
   activeBg: string;
   activeColor: string;
   inactiveColor: string;
 }) {
+  const anim = useRef(new Animated.Value(focused ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.spring(anim, {
+      toValue: focused ? 1 : 0,
+      useNativeDriver: true,
+      speed: 22,
+      bounciness: 6,
+    }).start();
+  }, [focused, anim]);
+
+  const pillScaleX = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.55, 1],
+  });
+
   return (
-    <View style={[styles.pillWrap, focused && { backgroundColor: activeBg }]}>
-      <Icon color={focused ? activeColor : inactiveColor} size={20} />
+    <View style={styles.pillContainer}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.pillBg,
+          {
+            backgroundColor: activeBg,
+            opacity: anim,
+            transform: [{ scaleX: pillScaleX }],
+          },
+        ]}
+      />
+      <Icon
+        color={focused ? activeColor : inactiveColor}
+        size={21}
+        strokeWidth={focused ? 2.4 : 1.85}
+      />
     </View>
   );
 }
 
 function MainTabs() {
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 10);
 
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
+        animation: 'fade',
+        sceneStyle: { backgroundColor: colors.canvas },
         tabBarActiveTintColor: colors.inkPrimary,
-        tabBarInactiveTintColor: colors.inkMuted,
+        tabBarInactiveTintColor: colors.inkBody,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.borderSubtle,
-          borderTopWidth: 1,
-          height: 74,
-          paddingBottom: 10,
-          paddingTop: 8,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          elevation: 0,
+          height: 66 + bottomInset,
+          paddingBottom: bottomInset,
+          paddingTop: 10,
+          paddingHorizontal: 6,
+        },
+        tabBarItemStyle: {
+          minHeight: 52,
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingVertical: 0,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '700',
-          marginTop: 2,
+          fontSize: 12,
+          fontWeight: '600',
+          letterSpacing: 0.1,
+          marginTop: 4,
+          marginBottom: 2,
         },
       }}
     >
@@ -179,7 +226,13 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer theme={navTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+      <Stack.Navigator
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          contentStyle: { backgroundColor: colors.canvas },
+        }}
+      >
         <Stack.Screen name="Main" component={MainTabs} />
         <Stack.Screen name="Auth" component={AuthScreen} />
         <Stack.Screen name="GamePicker" component={GamePickerScreen} />
@@ -197,11 +250,16 @@ export function RootNavigator() {
 }
 
 const styles = StyleSheet.create({
-  pillWrap: {
-    width: 60,
-    height: 30,
-    borderRadius: 15,
+  pillContainer: {
+    width: 64,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  pillBg: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 16,
   },
 });

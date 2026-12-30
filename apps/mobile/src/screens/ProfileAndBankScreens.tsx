@@ -18,29 +18,18 @@ import {
   EyeOff,
   KeyRound,
   LogOut,
-  Server,
   ShieldCheck,
   Trophy,
   User,
 } from 'lucide-react-native';
-import { getBaseUrl, mobileFetch, setSavedBaseUrl } from '../api/client';
+import { mobileFetch } from '../api/client';
 import { AppButton, AppSelectField, AppTextField, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
 export function ProfileScreen({ navigation }: { navigation: any }) {
   const { colors } = useAppTheme();
-  const { user, logout, refreshBootstrap, refreshMarkets } = useAuth();
-  const [apiUrl, setApiUrl] = useState(getBaseUrl());
-  const [savingApi, setSavingApi] = useState(false);
-
-  async function saveEndpoint() {
-    setSavingApi(true);
-    await setSavedBaseUrl(apiUrl);
-    await Promise.all([refreshBootstrap().catch(() => {}), refreshMarkets().catch(() => {})]);
-    setSavingApi(false);
-    Alert.alert('API Endpoint Updated', `Connected to ${getBaseUrl()}`);
-  }
+  const { user, logout } = useAuth();
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
@@ -99,18 +88,6 @@ export function ProfileScreen({ navigation }: { navigation: any }) {
             </Card>
           )}
 
-          <Card style={{ gap: 12 }}>
-            <AppTextField
-              label="Backend API URL"
-              rightLabel={<Server color={colors.accentBlue} size={15} />}
-              value={apiUrl}
-              onChangeText={setApiUrl}
-              autoCapitalize="none"
-              placeholder="https://matka-king-platform.workers.dev"
-            />
-            <AppButton title="Update Server URL" variant="tonal" loading={savingApi} onPress={saveEndpoint} />
-          </Card>
-
           {user && (
             <AppButton
               title="Sign Out"
@@ -119,6 +96,13 @@ export function ProfileScreen({ navigation }: { navigation: any }) {
               onPress={logout}
             />
           )}
+
+          <View style={styles.appFooter}>
+            <ShieldCheck color={colors.success} size={14} />
+            <Text style={[styles.appFooterText, { color: colors.inkMuted }]}>
+              Matka King · v1.0.0 · Secure Encrypted Session
+            </Text>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -318,4 +302,13 @@ const styles = StyleSheet.create({
   menuIconCircle: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   pinInput: { fontSize: 18, fontWeight: '700', letterSpacing: 6, fontVariant: ['tabular-nums'] },
   eyeBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  appFooter: {
+    marginTop: 8,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  appFooterText: { fontSize: 12, fontWeight: '600' },
 });
