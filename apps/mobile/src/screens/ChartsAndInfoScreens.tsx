@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, Bell, ChevronRight, LineChart, Trophy } from 'lucide-react-native';
 import { DEFAULT_GAME_RATES } from '@matka-king/shared';
 import { mobileFetch } from '../api/client';
-import { AppButton, AppSelectField, Card, StatusBadge } from '../components/UiPrimitives';
+import { AppButton, AppSelectField, Card, ChartTableSkeleton, StatusBadge } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -129,9 +129,9 @@ export function ChartDetailScreen({ route, navigation }: { route: any; navigatio
       )}
 
       {loading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.accentBlue} size="large" />
-        </View>
+        <ScrollView contentContainerStyle={styles.listContent}>
+          <ChartTableSkeleton rows={8} />
+        </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={styles.listContent}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>

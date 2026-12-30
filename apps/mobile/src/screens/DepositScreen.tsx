@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Animated,
   Image,
   KeyboardAvoidingView,
   Linking,
@@ -57,6 +58,34 @@ export function DepositScreen({ navigation }: { navigation: any }) {
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<{ reqCode: string; amount: string; utr: string; whatsappUrl: string | null } | null>(null);
+  const checkScale = useRef(new Animated.Value(0.35)).current;
+  const checkOpacity = useRef(new Animated.Value(0)).current;
+  const haloScale = useRef(new Animated.Value(0.7)).current;
+
+  useEffect(() => {
+    if (step !== 4 || !receipt) return;
+    checkScale.setValue(0.35);
+    checkOpacity.setValue(0);
+    haloScale.setValue(0.7);
+    Animated.parallel([
+      Animated.spring(checkScale, {
+        toValue: 1,
+        friction: 5,
+        tension: 90,
+        useNativeDriver: true,
+      }),
+      Animated.timing(checkOpacity, {
+        toValue: 1,
+        duration: 240,
+        useNativeDriver: true,
+      }),
+      Animated.timing(haloScale, {
+        toValue: 1.25,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [step, receipt, checkScale, checkOpacity, haloScale]);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -155,8 +184,31 @@ export function DepositScreen({ navigation }: { navigation: any }) {
       <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
         <View style={styles.successScreen}>
           <View style={styles.successCenter}>
-            <View style={[styles.gpayCheckCircle, { backgroundColor: colors.vividBlue }]}>
-              <Check color="#FFFFFF" size={42} strokeWidth={3} />
+            <View style={{ width: 108, height: 108, alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  width: 92,
+                  height: 92,
+                  borderRadius: 46,
+                  backgroundColor: colors.gpayBlue,
+                  opacity: checkOpacity.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] }),
+                  transform: [{ scale: haloScale }],
+                }}
+              />
+              <Animated.View
+                style={[
+                  styles.gpayCheckCircle,
+                  {
+                    backgroundColor: colors.vividBlue,
+                    marginBottom: 0,
+                    opacity: checkOpacity,
+                    transform: [{ scale: checkScale }],
+                  },
+                ]}
+              >
+                <Check color="#FFFFFF" size={42} strokeWidth={3} />
+              </Animated.View>
             </View>
             <Text style={[styles.successAmount, { color: colors.inkPrimary }]}>₹{receipt.amount}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

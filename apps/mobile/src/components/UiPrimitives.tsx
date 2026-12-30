@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   FlatList,
   Modal,
   Pressable,
@@ -362,6 +363,80 @@ export function AppSelectField({
         </View>
       </Modal>
     </View>
+  );
+}
+
+export function SkeletonBlock({
+  width = '100%',
+  height = 16,
+  radius = 10,
+  style,
+}: {
+  width?: number | `${number}%`;
+  height?: number;
+  radius?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { colors } = useAppTheme();
+  const pulse = useRef(new Animated.Value(0.45)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 0.9, duration: 700, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.45, duration: 700, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+
+  return (
+    <Animated.View
+      style={[
+        {
+          width,
+          height,
+          borderRadius: radius,
+          backgroundColor: colors.cardElevated,
+          opacity: pulse,
+        },
+        style,
+      ]}
+    />
+  );
+}
+
+export function MarketCardSkeleton() {
+  return (
+    <Card style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+          <SkeletonBlock width={42} height={42} radius={21} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <SkeletonBlock width="62%" height={15} radius={8} />
+            <SkeletonBlock width="45%" height={11} radius={6} />
+          </View>
+        </View>
+        <SkeletonBlock width={58} height={24} radius={9999} />
+      </View>
+      <SkeletonBlock width="100%" height={42} radius={16} />
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <SkeletonBlock width="44%" height={48} radius={9999} />
+        <SkeletonBlock width="53%" height={48} radius={9999} />
+      </View>
+    </Card>
+  );
+}
+
+export function ChartTableSkeleton({ rows = 7 }: { rows?: number }) {
+  return (
+    <Card style={{ gap: 12 }}>
+      <SkeletonBlock width="100%" height={34} radius={12} />
+      {Array.from({ length: rows }).map((_, idx) => (
+        <SkeletonBlock key={idx} width="100%" height={46} radius={12} />
+      ))}
+    </Card>
   );
 }
 

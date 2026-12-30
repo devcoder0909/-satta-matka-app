@@ -33,7 +33,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { BRAND_TOKENS } from '@matka-king/shared';
-import { AppSelectField, Card, StatusBadge } from '../components/UiPrimitives';
+import { AppSelectField, Card, MarketCardSkeleton, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -500,6 +500,20 @@ export function HomeScreen({ navigation }: { navigation: any }) {
         ListFooterComponent={renderFooter}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ListEmptyComponent={
+          markets.length === 0 ? (
+            <View style={{ gap: 12 }}>
+              <MarketCardSkeleton />
+              <MarketCardSkeleton />
+              <MarketCardSkeleton />
+            </View>
+          ) : (
+            <Card style={{ alignItems: 'center', gap: 6 }}>
+              <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>No matching markets</Text>
+              <Text style={{ fontSize: 12, color: colors.inkMuted }}>Try clearing search or changing the filter.</Text>
+            </Card>
+          )
+        }
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accentBlue} />}
       />
     </SafeAreaView>
