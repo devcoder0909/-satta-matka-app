@@ -12,7 +12,7 @@
       "package": "com.matkaking.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#131314"
+        "backgroundColor": "#0B57D0"
       },
       "permissions": [
         "USE_BIOMETRIC",
