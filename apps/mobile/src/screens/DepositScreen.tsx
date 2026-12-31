@@ -60,16 +60,6 @@ function PhonePeLogo({ size = 24 }: { size?: number }) {
   );
 }
 
-function UpiBadgeIcon({ size = 22 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Rect x="1" y="4" width="22" height="16" rx="4" fill="#0842A0" />
-      <Path d="M7 15 L10 9 L13 15" stroke="#FBBC05" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <Path d="M13 15 L16 9 L19 15" stroke="#34A853" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    </Svg>
-  );
-}
-
 interface WalletPaymentInfo {
   upiId: string;
   payeeName: string;
@@ -160,7 +150,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
     setTimeout(() => setCopiedUpi(false), 2200);
   }
 
-  async function openUpiIntent(app: 'phonepe' | 'gpay' | 'any') {
+  async function openUpiIntent(app: 'phonepe' | 'gpay') {
     if (!paymentInfo?.upiId) {
       Alert.alert('Unavailable', 'UPI ID is not configured yet.');
       return;
@@ -171,23 +161,22 @@ export function DepositScreen({ navigation }: { navigation: any }) {
     const amtStr = Number.isFinite(amtNum) && amtNum > 0 ? amtNum.toFixed(2) : amount;
     const cleanNote = (note.trim() || 'Wallet Deposit').replace(/[^a-zA-Z0-9 ]/g, '').trim() || 'Wallet Deposit';
 
-    // Copy UPI ID proactively so user can paste cleanly if their UPI app blocks un-signed deep links
+    // Always copy UPI ID first so the user can paste immediately if the app blocks direct deep links
     await Clipboard.setStringAsync(cleanUpi).catch(() => {});
+    setCopiedUpi(true);
+    setTimeout(() => setCopiedUpi(false), 2200);
 
-    // Standard NPCI UPI URI avoids PhonePe security-decline & GPay banking-name lookup errors
-    const standardUrl = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(cleanName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(cleanNote)}`;
+    const query = `pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(cleanName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(cleanNote)}`;
+    // Target the exact selected app directly (no generic upi:// fallback that wrongly redirects PhonePe -> GPay)
+    const targetUrl = app === 'phonepe' ? `phonepe://pay?${query}` : `tez://upi/pay?${query}`;
+    const appLabel = app === 'phonepe' ? 'PhonePe' : 'Google Pay';
+
     try {
-      const supported = await Linking.canOpenURL(standardUrl);
-      if (supported) {
-        await Linking.openURL(standardUrl);
-        return;
-      }
-      await Linking.openURL(standardUrl);
+      await Linking.openURL(targetUrl);
     } catch {
-      const appLabel = app === 'gpay' ? 'Google Pay' : app === 'phonepe' ? 'PhonePe' : 'your UPI app';
       Alert.alert(
-        'UPI ID Copied!',
-        `Could not open ${appLabel} directly. Open ${appLabel}, paste ${cleanUpi}, and pay ₹${amtStr}. Then return here to submit UTR.`
+        `${appLabel} Not Opened`,
+        `${cleanUpi} has been copied to your clipboard. Open ${appLabel}, paste the UPI ID, and pay ₹${amtStr}. Then return here to submit your UTR.`
       );
     }
   }
@@ -545,21 +534,8 @@ export function DepositScreen({ navigation }: { navigation: any }) {
                 </View>
               )}
 
-              <Pressable
-                onPress={() => openUpiIntent('any')}
-                style={({ pressed }) => [
-                  styles.anyUpiBtn,
-                  { backgroundColor: colors.primarySoft, opacity: pressed ? 0.85 : 1 },
-                ]}
-              >
-                <UpiBadgeIcon size={24} />
-                <Text style={{ fontSize: 14, fontWeight: '800', color: colors.onPrimarySoft }}>
-                  Pay via Any UPI App
-                </Text>
-              </Pressable>
-
               <Text style={{ fontSize: 11, color: colors.inkMuted, textAlign: 'center', lineHeight: 16, paddingHorizontal: 8 }}>
-                Tip: If your UPI app shows a security decline on direct links, paste the copied UPI ID or scan the QR below.
+                Tip: If a UPI app declines a direct link, paste the copied UPI ID or scan the QR below.
               </Text>
 
               <Card>
@@ -693,14 +669,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  anyUpiBtn: {
-    minHeight: 52,
-    borderRadius: 9999,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
   },
   qrCircle: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   qrFrame: { backgroundColor: '#FFFFFF', padding: 12, borderRadius: 16, alignSelf: 'center', marginTop: 14 },
