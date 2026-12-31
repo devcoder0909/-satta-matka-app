@@ -11,7 +11,7 @@ import {
   pointsDecimal,
   pointsMinor,
 } from '@matka-king/shared';
-import { decryptJson, randomId } from '../lib/crypto.ts';
+import { decryptJson, hashSecret, randomId, verifySecret } from '../lib/crypto.ts';
 import { processPendingPushJobs } from '../lib/fcm.ts';
 import { nowIstDateStr } from '../lib/ist-time.ts';
 import { deleteStoredAsset, getStoredAsset, putStoredAsset } from '../lib/storage.ts';
@@ -949,6 +949,73 @@ adminRoutes.post('/settings/upload', async (c) => {
 
   await logAudit(c.env.DB, admin.username, 'UPLOAD_ASSET', kind, previousKey ? `${key} (replaced ${previousKey})` : key);
   return c.json({ status: 'success', key, url: `/api/v1/public/assets/${encodeURIComponent(key)}` });
+});
+
+adminRoutes.post('/account/change-password', async (c) => {
+  const admin = c.get('admin')!;
+  const body = await c.req.json().catch(() => null);
+  const parsed = z
+    .object({
+      currentPassword: z.string().min(4).max(100),
+      newPassword: z.string().min(6).max(100),
+    })
+    .safeParse(body);
+  if (!parsed.success) {
+    return c.json({ status: 'error', message: 'Enter current password and a new password (min 6 chars).' }, 422);
+  }
+
+  const row = await c.env.DB.prepare('SELECT admin_id, password_hash FROM admin_users WHERE admin_id = ? LIMIT 1')
+    .bind(admin.adminId)
+    .first<{ admin_id: number; password_hash: string }>();
+  if (!row || !(await verifySecret(parsed.data.currentPassword, row.password_hash))) {
+    return c.json({ status: 'error', message: 'Current password is incorrect.' }, 401);
+  }
+
+  const nextHash = await hashSecret(parsed.data.newPassword);
+  await c.env.DB.prepare('UPDATE admin_users SET password_hash = ? WHERE admin_id = ?')
+    .bind(nextHash, admin.adminId)
+    .run();
+  await logAudit(c.env.DB, admin.username, 'CHANGE_PASSWORD', admin.username, 'Updated admin password');
+  return c.json({ status: 'success', message: 'Admin password updated successfully.' });
+});
+
+adminRoutes.get('/export-config', async (c) => {
+  const db = c.env.DB;
+  const [brand, authConfig, rates, terms, payment, availability, marketsRes] = await Promise.all([
+    getSettingJson<BrandConfig>(db, 'brand_config', { brandName: 'MATKA KING', tagline: 'play. verify. win.', brandColor: '#A8C7FA', logoKey: '', apkUrl: '' }),
+    getSettingJson<AuthConfig>(db, 'auth_config', { mode: 'demo', otpEnabled: true, demoCodeHint: '1234' }),
+    loadGameRates(db).catch(() => DEFAULT_GAME_RATES),
+    getSettingJson<TermsRulesConfig>(db, 'terms_rules', { autoDep: '100', manualDep: '500', minWth: '500', maxWth: '99999', noticeText: '', customTerms: '' }),
+    getSettingJson<PaymentConfig>(db, 'payment_config', { upiId: '', payeeName: 'Matka King', whatsapp: '', directUpiEnabled: true, qrKey: '' }),
+    getSettingJson<ServiceAvailabilityConfig>(db, 'service_availability', { paused: false, message: '' }),
+    db.prepare('SELECT market_name, category, open_time, close_time, status, sort_order FROM markets ORDER BY sort_order ASC, market_id ASC').all(),
+  ]);
+  return c.json({
+    exportedAt: new Date().toISOString(),
+    brand: { brandName: brand.brandName, tagline: brand.tagline, brandColor: brand.brandColor, apkUrl: brand.apkUrl || '' },
+    authConfig,
+    rates,
+    terms,
+    payment: { upiId: payment.upiId, payeeName: payment.payeeName, whatsapp: payment.whatsapp, directUpiEnabled: payment.directUpiEnabled },
+    availability,
+    markets: marketsRes.results,
+  });
+});
+
+adminRoutes.post('/demo-reset', async (c) => {
+  const admin = c.get('admin')!;
+  const body = await c.req.json().catch(() => null);
+  if (body?.confirmText !== 'RESET') {
+    return c.json({ status: 'error', message: 'Type RESET to confirm clearing demo activity.' }, 422);
+  }
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM user_bids'),
+    c.env.DB.prepare('DELETE FROM transactions'),
+    c.env.DB.prepare('DELETE FROM announcements'),
+    c.env.DB.prepare('DELETE FROM market_results'),
+  ]);
+  await logAudit(c.env.DB, admin.username, 'DEMO_RESET', 'system', 'Cleared demo bids, transactions, results & notices');
+  return c.json({ status: 'success', message: 'Demo activity cleared. Markets, settings & admin account kept intact.' });
 });
 
 adminRoutes.get('/announcements', async (c) => {

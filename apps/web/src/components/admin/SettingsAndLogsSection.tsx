@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Bell, CheckCircle2, Eye, EyeOff, ImageIcon, KeyRound, MessageSquare, QrCode, Save, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
+import { Bell, CheckCircle2, Download, Eye, EyeOff, ImageIcon, KeyRound, Lock, MessageSquare, QrCode, RotateCcw, Save, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -69,6 +70,11 @@ export function SettingsSection() {
   const [data, setData] = React.useState<SettingsBundle | null>(null);
   const [savingKey, setSavingKey] = React.useState<string | null>(null);
   const [showSecrets, setShowSecrets] = React.useState(false);
+  const [pwForm, setPwForm] = React.useState({ currentPassword: '', newPassword: '' });
+  const [pwBusy, setPwBusy] = React.useState(false);
+  const [resetOpen, setResetOpen] = React.useState(false);
+  const [resetConfirm, setResetConfirm] = React.useState('');
+  const [resetBusy, setResetBusy] = React.useState(false);
 
   const load = React.useCallback(async () => {
     try {
@@ -168,6 +174,56 @@ export function SettingsSection() {
   function assetPreviewUrl(key?: string) {
     if (!key) return null;
     return `/api/v1/public/assets/${encodeURIComponent(key)}`;
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwBusy(true);
+    try {
+      const res = await apiRequest<{ message?: string }>('/api/v1/admin/account/change-password', {
+        method: 'POST',
+        body: JSON.stringify(pwForm),
+      });
+      toast.success(res.message || 'Admin password updated.');
+      setPwForm({ currentPassword: '', newPassword: '' });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to change password.');
+    } finally {
+      setPwBusy(false);
+    }
+  }
+
+  async function handleExportConfig() {
+    try {
+      const snapshot = await apiRequest<Record<string, unknown>>('/api/v1/admin/export-config');
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(data?.brand.brandName || 'client').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-config.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Config snapshot downloaded.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Export failed.');
+    }
+  }
+
+  async function handleDemoReset() {
+    setResetBusy(true);
+    try {
+      const res = await apiRequest<{ message?: string }>('/api/v1/admin/demo-reset', {
+        method: 'POST',
+        body: JSON.stringify({ confirmText: resetConfirm.trim() }),
+      });
+      toast.success(res.message || 'Demo activity cleared.');
+      setResetOpen(false);
+      setResetConfirm('');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Reset failed.');
+    } finally {
+      setResetBusy(false);
+    }
   }
 
   if (!data) return <div className="p-6 text-sm text-muted-foreground">Loading settings...</div>;
@@ -903,6 +959,108 @@ export function SettingsSection() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Admin Password & Client Handoff Controls */}
+      <Card className="lg:col-span-2">
+        <CardHeader className="p-4 sm:p-6 pb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2C2147] text-[#D0BCFF]">
+                <Lock className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <CardTitle className="text-base sm:text-lg leading-snug">
+                  Admin Security &amp; Deployment Controls
+                </CardTitle>
+                <CardDescription className="text-xs sm:text-sm leading-relaxed">
+                  Rotate admin password, export non-secret client configuration, or clear demo activity before handoff.
+                </CardDescription>
+              </div>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0 space-y-5">
+          <form
+            onSubmit={handleChangePassword}
+            className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end rounded-2xl border border-[#444746]/70 bg-[#282A2C]/60 p-4"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="admin-cur-pw">Current Admin Password</Label>
+              <Input
+                id="admin-cur-pw"
+                type="password"
+                required
+                placeholder="Enter current password"
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="admin-new-pw">New Admin Password</Label>
+              <Input
+                id="admin-new-pw"
+                type="password"
+                required
+                minLength={6}
+                placeholder="Min 6 characters"
+                value={pwForm.newPassword}
+                onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+              />
+            </div>
+            <Button type="submit" disabled={pwBusy} className="w-full md:w-auto">
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              {pwBusy ? 'Updating...' : 'Update Password'}
+            </Button>
+          </form>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#444746]/50 pt-4">
+            <div className="text-xs text-muted-foreground">
+              Export snapshots brand, rates, limits, UPI info, and market list (excludes secret keys).
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={handleExportConfig}>
+                <Download className="h-4 w-4" aria-hidden="true" /> Export Config JSON
+              </Button>
+              <Button type="button" variant="destructive" onClick={() => setResetOpen(true)}>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" /> Clear Demo Activity
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Dialog open={resetOpen} onOpenChange={(open) => !open && setResetOpen(false)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Clear Demo Activity?</DialogTitle>
+            <DialogDescription>
+              Deletes all bids, transactions, declared results, and announcements. Markets, rates, brand, payment info, and your admin account remain untouched. Type <strong>RESET</strong> to confirm.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input
+              value={resetConfirm}
+              onChange={(e) => setResetConfirm(e.target.value)}
+              placeholder="Type RESET to confirm"
+              className="font-mono tracking-widest"
+            />
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setResetOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={resetBusy || resetConfirm.trim() !== 'RESET'}
+                onClick={handleDemoReset}
+              >
+                {resetBusy ? 'Clearing...' : 'Confirm Reset'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
