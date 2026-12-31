@@ -293,6 +293,45 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           <Copy color={colors.accentBlue} size={15} />
         </Pressable>
 
+        {/* Focused 3-Option Quick Bar: Money, Activity, Game Rate */}
+        <View style={styles.threeQuickRow}>
+          {[
+            { label: 'Money', sub: 'Wallet & UPI', icon: Wallet, bg: '#0F3820', border: '#1E5B37', fg: '#6DD58C', onPress: () => navigation.navigate('WalletTab') },
+            { label: 'Activity', sub: 'Bid history', icon: ReceiptText, bg: '#0842A0', border: '#1B5FC7', fg: '#D3E3FD', onPress: () => navigation.navigate('BidsTab') },
+            { label: 'Game Rate', sub: 'Win payouts', icon: Trophy, bg: '#3A2C0F', border: '#614A19', fg: '#FDD663', onPress: () => navigation.navigate('WinRates') },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Pressable
+                key={item.label}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  item.onPress();
+                }}
+                style={({ pressed }) => [
+                  styles.threeQuickTile,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: colors.borderSubtle,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                    opacity: pressed ? 0.88 : 1,
+                  },
+                ]}
+              >
+                <View style={[styles.threeQuickIcon, { backgroundColor: item.bg, borderColor: item.border }]}>
+                  <Icon color={item.fg} size={20} strokeWidth={2.2} />
+                </View>
+                <Text style={[styles.threeQuickLabel, { color: colors.inkPrimary }]} numberOfLines={1}>
+                  {item.label}
+                </Text>
+                <Text style={[styles.threeQuickSub, { color: colors.inkMuted }]} numberOfLines={1}>
+                  {item.sub}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         {/* GPay People-Style 7+More Circular Open Markets Grid */}
         {runningMarkets.length > 0 && (
           <View style={styles.sectionWrap}>
@@ -694,6 +733,26 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   upiChipTxt: { fontSize: 12, fontWeight: '600' },
+  threeQuickRow: { flexDirection: 'row', gap: 10 },
+  threeQuickTile: {
+    flex: 1,
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    gap: 6,
+  },
+  threeQuickIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 15,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  threeQuickLabel: { fontSize: 13, fontWeight: '800' },
+  threeQuickSub: { fontSize: 10, fontWeight: '600' },
   sectionWrap: { gap: 12 },
   avatarGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
   avatarGridItem: { width: '25%', alignItems: 'center', gap: 6 },

@@ -5,7 +5,8 @@ import { DarkTheme, NavigationContainer, useNavigation } from '@react-navigation
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, Play, ReceiptText, User, Wallet } from 'lucide-react-native';
+import { Home, ReceiptText, User, Wallet } from 'lucide-react-native';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 import { AuthScreen } from '../screens/AuthScreen';
@@ -138,12 +139,13 @@ function CenterPlayTabButton() {
       style={styles.centerTabSlot}
     >
       <View style={styles.centerPlayWrap}>
+        {/* Animated outer pulsing halo */}
         <Animated.View
           pointerEvents="none"
           style={[
             styles.centerPlayHalo,
             {
-              backgroundColor: colors.primary,
+              backgroundColor: '#4285F4',
               opacity: haloOpacity,
               transform: [{ scale: haloScale }],
             },
@@ -151,15 +153,44 @@ function CenterPlayTabButton() {
         />
         <Animated.View
           style={[
-            styles.centerPlayCircle,
+            styles.centerPlayMedallion,
             {
-              backgroundColor: colors.primary,
-              borderColor: colors.canvas,
               transform: [{ scale: pressScale }],
             },
           ]}
         >
-          <Play color={colors.onPrimary} size={23} fill={colors.onPrimary} />
+          <Svg width={62} height={62} viewBox="0 0 64 64">
+            <Defs>
+              <LinearGradient id="playRing" x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0%" stopColor="#4285F4" />
+                <Stop offset="33%" stopColor="#34A853" />
+                <Stop offset="66%" stopColor="#FBBC05" />
+                <Stop offset="100%" stopColor="#EA4335" />
+              </LinearGradient>
+              <LinearGradient id="playCore" x1="0" y1="0" x2="1" y2="1">
+                <Stop offset="0%" stopColor="#5B9DF9" />
+                <Stop offset="50%" stopColor="#1A73E8" />
+                <Stop offset="100%" stopColor="#0842A0" />
+              </LinearGradient>
+              <LinearGradient id="playGloss" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
+                <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </LinearGradient>
+            </Defs>
+            {/* Dark outer cushion separating button from nav bar */}
+            <Circle cx="32" cy="32" r="31" fill="#131314" />
+            {/* 4-color Google halo ring */}
+            <Circle cx="32" cy="32" r="27.5" fill="none" stroke="url(#playRing)" strokeWidth="2.8" />
+            {/* Royal gradient jewel core */}
+            <Circle cx="32" cy="32" r="23.5" fill="url(#playCore)" />
+            {/* Top glass specular highlight */}
+            <Path d="M12 26 A21 21 0 0 1 52 26 Q32 34 12 26 Z" fill="url(#playGloss)" />
+            {/* Bold rounded white Play triangle */}
+            <Path
+              d="M27.5 22.8 Q27.5 20.6 29.6 21.8 L42.4 29.8 Q44.2 31 42.4 32.2 L29.6 40.2 Q27.5 41.4 27.5 39.2 Z"
+              fill="#FFFFFF"
+            />
+          </Svg>
         </Animated.View>
       </View>
       <Text style={[styles.centerPlayLabel, { color: colors.accentBlue }]}>Play</Text>
@@ -353,39 +384,36 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    marginTop: -22,
+    marginTop: -28,
     paddingBottom: 2,
   },
   centerPlayWrap: {
-    width: 58,
-    height: 58,
+    width: 64,
+    height: 64,
     alignItems: 'center',
     justifyContent: 'center',
   },
   centerPlayHalo: {
     position: 'absolute',
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
   },
-  centerPlayCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    borderWidth: 3.5,
+  centerPlayMedallion: {
+    width: 62,
+    height: 62,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingLeft: 2,
-    elevation: 6,
+    elevation: 10,
     shadowColor: '#4285F4',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 12,
   },
   centerPlayLabel: {
     fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.2,
-    marginTop: 1,
+    letterSpacing: 0.3,
+    marginTop: -1,
   },
 });

@@ -1,31 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  ArrowLeft,
-  CircleDot,
-  Crown,
-  Diamond,
-  Dice1,
-  Dice2,
-  Dice3,
-  Dice4,
-  Dice5,
-  Dice6,
-  Flame,
-  Gauge,
-  Grid2x2,
-  Hash,
-  Layers,
-  LayoutGrid,
-  Orbit,
-  Sparkles,
-  Star,
-  Target,
-  Zap,
-} from 'lucide-react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { MARKET_GAME_TYPES, type GameCategory, type MarketGameDefinition } from '@matka-king/shared';
+import { GameBadgeIcon } from '../components/GameIcons';
 import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -36,49 +15,6 @@ const CATEGORIES: Array<{ id: 'all' | GameCategory; label: string }> = [
   { id: 'sangam', label: 'Sangam' },
   { id: 'bulk', label: 'Bulk' },
 ];
-
-const GAME_PALETTES = [
-  { bg: '#0842A0', border: '#1B5FC7', fg: '#A8C7FA', icon: Dice1 },
-  { bg: '#0F3820', border: '#1E5B37', fg: '#6DD58C', icon: Dice2 },
-  { bg: '#3A2C0F', border: '#614A19', fg: '#FDD663', icon: Dice3 },
-  { bg: '#2C2147', border: '#4A3A73', fg: '#D0BCFF', icon: Dice4 },
-  { bg: '#1A3A3A', border: '#295C5C', fg: '#80DEEA', icon: Dice5 },
-  { bg: '#410E0B', border: '#69211C', fg: '#F2B8B5', icon: Dice6 },
-  { bg: '#1D3648', border: '#2E5570', fg: '#93C5FD', icon: Hash },
-  { bg: '#3B1E3E', border: '#633369', fg: '#F0ABFC', icon: Grid2x2 },
-  { bg: '#2A3317', border: '#475726', fg: '#BEF264', icon: Layers },
-  { bg: '#3D2314', border: '#663B22', fg: '#FDBA74', icon: Flame },
-  { bg: '#10343B', border: '#1D5763', fg: '#67E8F9', icon: Sparkles },
-  { bg: '#2E1E4A', border: '#4E347C', fg: '#C4B5FD', icon: Crown },
-  { bg: '#3F1D2E', border: '#69304D', fg: '#F9A8D4', icon: Diamond },
-  { bg: '#1B2D45', border: '#2E4C75', fg: '#93C5FD', icon: Orbit },
-  { bg: '#352B15', border: '#594823', fg: '#FDE047', icon: Star },
-  { bg: '#12362B', border: '#1F5C4A', fg: '#6EE7B7', icon: Target },
-  { bg: '#3C1B1B', border: '#642D2D', fg: '#FCA5A5', icon: Zap },
-  { bg: '#1E2D3B', border: '#334C63', fg: '#BAE6FD', icon: Gauge },
-  { bg: '#2B2440', border: '#483D6B', fg: '#DDD6FE', icon: LayoutGrid },
-  { bg: '#2F261A', border: '#50412C', fg: '#FED7AA', icon: CircleDot },
-  { bg: '#173240', border: '#27556D', fg: '#7DD3FC', icon: Sparkles },
-] as const;
-
-function getGameVisual(game: MarketGameDefinition, index: number) {
-  const palette = GAME_PALETTES[index % GAME_PALETTES.length];
-  const n = game.name.toLowerCase();
-  let Icon: React.ComponentType<{ color?: string; size?: number; strokeWidth?: number }> = palette.icon;
-  if (n.includes('single digit')) Icon = Hash;
-  else if (n.includes('jodi')) Icon = Grid2x2;
-  else if (n.includes('single pana')) Icon = Dice3;
-  else if (n.includes('double pana')) Icon = Dice5;
-  else if (n.includes('triple pana')) Icon = Diamond;
-  else if (n.includes('half sangam')) Icon = Flame;
-  else if (n.includes('full sangam')) Icon = Crown;
-  else if (n.includes('motor')) Icon = Gauge;
-  else if (n.includes('dp') || n.includes('sp') || n.includes('tp')) Icon = Layers;
-  else if (n.includes('group')) Icon = Orbit;
-  else if (n.includes('red')) Icon = Star;
-  else if (n.includes('bulk')) Icon = Zap;
-  return { ...palette, Icon };
-}
 
 export function GamePickerScreen({ route, navigation }: { route: any; navigation: any }) {
   const market = route.params.market as MarketItem;
@@ -94,8 +30,6 @@ export function GamePickerScreen({ route, navigation }: { route: any; navigation
 
   function renderGame({ item, index }: { item: MarketGameDefinition; index: number }) {
     const rateStr = bootstrap?.rates[item.rateKey] ?? '10 ka 95';
-    const visual = getGameVisual(item, index);
-    const GameIcon = visual.Icon;
     return (
       <Pressable
         onPress={() => {
@@ -106,24 +40,17 @@ export function GamePickerScreen({ route, navigation }: { route: any; navigation
           styles.gameCard,
           {
             backgroundColor: pressed ? colors.cardElevated : colors.card,
-            borderColor: item.isRedBorder ? visual.border : colors.borderSubtle,
+            borderColor: item.isRedBorder ? '#669DF6' : colors.borderSubtle,
             transform: [{ scale: pressed ? 0.96 : 1 }],
           },
         ]}
       >
-        <View
-          style={[
-            styles.iconCircle,
-            { backgroundColor: visual.bg, borderColor: visual.border, borderWidth: 1 },
-          ]}
-        >
-          <GameIcon color={visual.fg} size={24} strokeWidth={2.1} />
-        </View>
+        <GameBadgeIcon game={item} index={index} size={62} />
         <Text style={[styles.gameName, { color: colors.inkPrimary }]} numberOfLines={2}>
           {item.name}
         </Text>
-        <View style={[styles.ratePill, { backgroundColor: visual.bg }]}>
-          <Text style={[styles.rateTxt, { color: visual.fg }]}>{rateStr}</Text>
+        <View style={[styles.ratePill, { backgroundColor: colors.cardElevated }]}>
+          <Text style={[styles.rateTxt, { color: colors.accentBlue }]}>{rateStr}</Text>
         </View>
       </Pressable>
     );
