@@ -563,7 +563,7 @@ adminRoutes.get('/transactions', async (c) => {
       amount: pointsDecimal(t.amount_minor),
       fee: pointsDecimal(t.fee_minor),
       netAmount: pointsDecimal(t.net_amount_minor),
-      screenshotUrl: t.screenshot_key ? `/api/v1/admin/uploads/${encodeURIComponent(t.screenshot_key)}` : null,
+      screenshotUrl: t.screenshot_key ? `/api/v1/admin/uploads/${t.screenshot_key.split('/').map(encodeURIComponent).join('/')}` : null,
     })),
   });
 });
@@ -701,6 +701,7 @@ adminRoutes.post('/transactions/action', async (c) => {
 
 adminRoutes.get('/uploads/:key{.+}', async (c) => {
   const key = decodeURIComponent(c.req.param('key'));
+  if (key.includes('..')) return c.json({ status: 'error', message: 'Forbidden path.' }, 403);
   const res = await getStoredAsset(c.env, key, 'private, max-age=300');
   if (!res) return c.json({ status: 'error', message: 'File not found.' }, 404);
   return res;
@@ -1018,7 +1019,7 @@ adminRoutes.post('/settings/upload', async (c) => {
   }
 
   await logAudit(c.env.DB, admin.username, 'UPLOAD_ASSET', kind, previousKey ? `${key} (replaced ${previousKey})` : key);
-  return c.json({ status: 'success', key, url: `/api/v1/public/assets/${encodeURIComponent(key)}` });
+  return c.json({ status: 'success', key, url: `/api/v1/public/assets/${key.split('/').map(encodeURIComponent).join('/')}` });
 });
 
 adminRoutes.post('/account/change-password', async (c) => {

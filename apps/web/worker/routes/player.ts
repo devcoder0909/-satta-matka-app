@@ -346,7 +346,7 @@ playerRoutes.get('/wallet', async (c) => {
         payeeName: paymentCfg.payeeName,
         whatsapp: paymentCfg.whatsapp,
         directUpiEnabled: paymentCfg.directUpiEnabled,
-        qrUrl: paymentCfg.qrKey ? `/api/v1/public/assets/${encodeURIComponent(paymentCfg.qrKey)}` : null,
+        qrUrl: paymentCfg.qrKey ? `/api/v1/public/assets/${paymentCfg.qrKey.split('/').map(encodeURIComponent).join('/')}` : null,
         minDeposit: terms.autoDep,
       },
       withdrawalConfig: withdrawalCfg,

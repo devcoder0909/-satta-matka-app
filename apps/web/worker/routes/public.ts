@@ -2,9 +2,6 @@ import { Hono } from 'hono';
 import { DEFAULT_GAME_RATES, MARKET_GAME_TYPES, type GameRatesMap } from '@matka-king/shared';
 import { getMarketAvailability, nowIstDateStr } from '../lib/ist-time.ts';
 import {
-  getSettingJson,
-  loadGameRates,
-  loadWithdrawalConfig,
   type AuthConfig,
   type BonusPromotionsConfig,
   type BrandConfig,
@@ -21,51 +18,74 @@ function encodeAssetPath(key: string): string {
 
 export const publicRoutes = new Hono<AppHonoEnv>();
 
+function parseJsonSafe<T>(raw: string | undefined, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    return { ...fallback, ...(JSON.parse(raw) as Partial<T>) };
+  } catch {
+    return fallback;
+  }
+}
+
 publicRoutes.get('/bootstrap', async (c) => {
   const db = c.env.DB;
-  const [brand, authConfig, rates, terms, payment, withdrawal, promos, availability, announcements] = await Promise.all([
-    getSettingJson<BrandConfig>(db, 'brand_config', {
-      brandName: 'MATKA KING',
-      tagline: 'play. verify. win.',
-      brandColor: '#A8C7FA',
-      logoKey: '',
-      apkUrl: '',
-    }),
-    getSettingJson<AuthConfig>(db, 'auth_config', {
-      mode: (c.env.AUTH_MODE as AuthConfig['mode']) || 'demo',
-      otpEnabled: true,
-      demoCodeHint: c.env.DEMO_OTP_CODE || '1234',
-    }),
-    loadGameRates(db).catch(() => DEFAULT_GAME_RATES),
-    getSettingJson<TermsRulesConfig>(db, 'terms_rules', {
-      autoDep: '100',
-      manualDep: '500',
-      minWth: '500',
-      maxWth: '99999',
-      noticeText: '',
-      customTerms: '',
-    }),
-    getSettingJson<PaymentConfig>(db, 'payment_config', {
-      upiId: '',
-      payeeName: 'Matka King',
-      whatsapp: '',
-      directUpiEnabled: true,
-      qrKey: '',
-    }),
-    loadWithdrawalConfig(db),
-    getSettingJson<BonusPromotionsConfig>(db, 'bonus_promotions', {
-      referral_bonus: '10',
-      referral_enabled: false,
-    }),
-    getSettingJson<ServiceAvailabilityConfig>(db, 'service_availability', {
-      paused: false,
-      message: '',
-    }),
+  // Single query for all system_settings (replaces 8 separate D1 round-trips) + announcements in parallel
+  const [settingsRows, announcements] = await Promise.all([
+    db
+      .prepare('SELECT setting_key, setting_value FROM system_settings')
+      .all<{ setting_key: string; setting_value: string }>(),
     db
       .prepare("SELECT id, title, message, created_at FROM announcements WHERE status = 'ACTIVE' ORDER BY id DESC LIMIT 10")
       .all<{ id: number; title: string; message: string; created_at: string }>(),
   ]);
 
+  const map = new Map<string, string>();
+  for (const row of settingsRows.results) {
+    map.set(row.setting_key, row.setting_value);
+  }
+
+  const brand = parseJsonSafe<BrandConfig>(map.get('brand_config'), {
+    brandName: 'MATKA KING',
+    tagline: 'play. verify. win.',
+    brandColor: '#A8C7FA',
+    logoKey: '',
+    apkUrl: '',
+  });
+  const authConfig = parseJsonSafe<AuthConfig>(map.get('auth_config'), {
+    mode: (c.env.AUTH_MODE as AuthConfig['mode']) || 'demo',
+    otpEnabled: true,
+    demoCodeHint: c.env.DEMO_OTP_CODE || '1234',
+  });
+  const rates = parseJsonSafe<GameRatesMap>(map.get('game_win_rates'), DEFAULT_GAME_RATES);
+  const terms = parseJsonSafe<TermsRulesConfig>(map.get('terms_rules'), {
+    autoDep: '100',
+    manualDep: '500',
+    minWth: '500',
+    maxWth: '99999',
+    noticeText: '',
+    customTerms: '',
+  });
+  const payment = parseJsonSafe<PaymentConfig>(map.get('payment_config'), {
+    upiId: '',
+    payeeName: 'Matka King',
+    whatsapp: '',
+    directUpiEnabled: true,
+    qrKey: '',
+  });
+  const withdrawal = parseJsonSafe<{ min_withdraw?: string; max_withdraw?: string; fee_percent?: string; processing_hours?: string }>(
+    map.get('withdrawal_config'),
+    { min_withdraw: '500', max_withdraw: '99999', fee_percent: '0', processing_hours: '24' }
+  );
+  const promos = parseJsonSafe<BonusPromotionsConfig>(map.get('bonus_promotions'), {
+    referral_bonus: '10',
+    referral_enabled: false,
+  });
+  const availability = parseJsonSafe<ServiceAvailabilityConfig>(map.get('service_availability'), {
+    paused: false,
+    message: '',
+  });
+
+  c.header('Cache-Control', 'public, max-age=15, s-maxage=30, stale-while-revalidate=60');
   return c.json({
     status: 'success',
     data: {
@@ -115,6 +135,7 @@ publicRoutes.get('/markets', async (c) => {
     availability: getMarketAvailability(m, nowMs),
   }));
 
+  c.header('Cache-Control', 'public, max-age=10, s-maxage=15, stale-while-revalidate=30');
   return c.json({ status: 'success', istDate, data: enriched });
 });
 

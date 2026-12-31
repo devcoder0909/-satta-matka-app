@@ -14,13 +14,15 @@ app.use('/api/*', cors({ origin: '*', allowMethods: ['GET', 'POST', 'PUT', 'PATC
 app.use('/api/*', async (c, next) => {
   const start = Date.now();
   await next();
+  const durationMs = Date.now() - start;
+  c.header('Server-Timing', `worker;dur=${durationMs}`);
   console.log(
     JSON.stringify({
       message: 'api_request',
       method: c.req.method,
       path: new URL(c.req.url).pathname,
       status: c.res.status,
-      durationMs: Date.now() - start,
+      durationMs,
     })
   );
 });
