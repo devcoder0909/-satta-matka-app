@@ -55,16 +55,25 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
   const [tab, setTab] = React.useState<AdminTab>('overview');
   const [metrics, setMetrics] = React.useState<DashboardMetrics | null>(null);
   const [markets, setMarkets] = React.useState<AdminMarketRow[]>([]);
+  const [brandLogoUrl, setBrandLogoUrl] = React.useState<string | null>(null);
+  const [logoFailed, setLogoFailed] = React.useState(false);
   const { open, setOpen, setMobileOpen } = useSidebar();
 
   const reloadAll = React.useCallback(async () => {
     try {
-      const [dashRes, mktRes] = await Promise.all([
+      const [dashRes, mktRes, bootRes] = await Promise.all([
         apiRequest<{ data: DashboardMetrics }>('/api/v1/admin/dashboard'),
         apiRequest<{ data: AdminMarketRow[] }>('/api/v1/admin/markets'),
+        apiRequest<{ data: { brand?: { logoUrl?: string | null } } }>('/api/v1/public/bootstrap').catch(() => null),
       ]);
       setMetrics(dashRes.data);
       setMarkets(mktRes.data);
+      if (bootRes?.data?.brand?.logoUrl) {
+        setBrandLogoUrl(bootRes.data.brand.logoUrl);
+        setLogoFailed(false);
+      } else {
+        setBrandLogoUrl(null);
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to refresh dashboard.');
     }
@@ -95,8 +104,17 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
     <>
       <Sidebar>
         <div className="flex h-16 items-center gap-3 border-b border-[#444746]/60 px-4">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0842A0] text-[#D3E3FD]">
-            <Crown className="h-5 w-5" aria-hidden="true" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0842A0] text-[#D3E3FD]">
+            {brandLogoUrl && !logoFailed ? (
+              <img
+                src={brandLogoUrl}
+                alt="Matka King logo"
+                className="h-full w-full object-cover"
+                onError={() => setLogoFailed(true)}
+              />
+            ) : (
+              <Crown className="h-5 w-5" aria-hidden="true" />
+            )}
           </div>
           {open && (
             <div className="min-w-0">

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, Animated, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, ReceiptText, User, Wallet } from 'lucide-react-native';
+import { Home, Play, ReceiptText, User, Wallet } from 'lucide-react-native';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 import { AuthScreen } from '../screens/AuthScreen';
@@ -70,6 +71,99 @@ function NavPillIcon({
         strokeWidth={focused ? 2.4 : 1.85}
       />
     </View>
+  );
+}
+
+function DummyPlayScreen() {
+  return null;
+}
+
+function CenterPlayTabButton() {
+  const { colors } = useAppTheme();
+  const { user, markets } = useAuth();
+  const navigation = useNavigation<any>();
+  const pulseAnim = useRef(new Animated.Value(0)).current;
+  const pressScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 1400,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 0,
+          duration: 1400,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulseAnim]);
+
+  const haloScale = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.32] });
+  const haloOpacity = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [0.42, 0] });
+
+  function handlePress() {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    if (!user) {
+      navigation.navigate('Auth');
+      return;
+    }
+    const first =
+      markets.find((m) => m.status === 'running' && (m.availability.openAllowed || m.availability.closeAllowed)) ??
+      markets[0];
+    if (first) {
+      navigation.navigate('GamePicker', { market: first });
+    } else {
+      navigation.navigate('HomeTab');
+    }
+  }
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      onPressIn={() =>
+        Animated.spring(pressScale, { toValue: 0.9, useNativeDriver: true, speed: 30, bounciness: 6 }).start()
+      }
+      onPressOut={() =>
+        Animated.spring(pressScale, { toValue: 1, useNativeDriver: true, speed: 24, bounciness: 8 }).start()
+      }
+      accessibilityLabel="Play Market Now"
+      style={styles.centerTabSlot}
+    >
+      <View style={styles.centerPlayWrap}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.centerPlayHalo,
+            {
+              backgroundColor: colors.primary,
+              opacity: haloOpacity,
+              transform: [{ scale: haloScale }],
+            },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.centerPlayCircle,
+            {
+              backgroundColor: colors.primary,
+              borderColor: colors.canvas,
+              transform: [{ scale: pressScale }],
+            },
+          ]}
+        >
+          <Play color={colors.onPrimary} size={23} fill={colors.onPrimary} />
+        </Animated.View>
+      </View>
+      <Text style={[styles.centerPlayLabel, { color: colors.accentBlue }]}>Play</Text>
+    </Pressable>
   );
 }
 
@@ -142,6 +236,14 @@ function MainTabs() {
               inactiveColor={colors.inkMuted}
             />
           ),
+        }}
+      />
+      <Tab.Screen
+        name="PlayActionTab"
+        component={DummyPlayScreen}
+        options={{
+          title: 'Play',
+          tabBarButton: () => <CenterPlayTabButton />,
         }}
       />
       <Tab.Screen
@@ -246,5 +348,44 @@ const styles = StyleSheet.create({
   pillBg: {
     ...StyleSheet.absoluteFill,
     borderRadius: 16,
+  },
+  centerTabSlot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginTop: -22,
+    paddingBottom: 2,
+  },
+  centerPlayWrap: {
+    width: 58,
+    height: 58,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  centerPlayHalo: {
+    position: 'absolute',
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+  },
+  centerPlayCircle: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    borderWidth: 3.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 2,
+    elevation: 6,
+    shadowColor: '#4285F4',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+  },
+  centerPlayLabel: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.2,
+    marginTop: 1,
   },
 });

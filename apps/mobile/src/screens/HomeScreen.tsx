@@ -36,6 +36,8 @@ import {
 } from 'lucide-react-native';
 import { BRAND_TOKENS } from '@matka-king/shared';
 import { getBaseUrl } from '../api/client';
+import { BrandLogo } from '../components/BrandLogo';
+import { HeroBannerIllustration } from '../components/HeroBannerIllustration';
 import { AppSelectField, Card, MarketCardSkeleton, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
@@ -209,33 +211,21 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           </View>
         )}
 
-        {/* GPay Material 3 Hero Wallet / Onboarding Card */}
+        {/* GPay Material 3 Hero Wallet / Onboarding Card with Illustrated Dark Background */}
         {user ? (
           <View style={[styles.gpayBanner, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
+            <HeroBannerIllustration />
             <View style={styles.walletTopRow}>
               <View style={styles.brandChip}>
-                {logoUrl ? (
-                  <Image
-                    source={{ uri: logoUrl }}
-                    onError={() => setLogoFailed(true)}
-                    style={styles.brandLogoImg}
-                  />
-                ) : (
-                  <View style={styles.fourDots}>
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayBlue }]} />
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayRed }]} />
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayYellow }]} />
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayGreen }]} />
-                  </View>
-                )}
-                <Text style={[styles.brandChipTxt, { color: colors.inkBody }]}>{brandTitle}</Text>
+                <BrandLogo size={26} radius={8} />
+                <Text style={[styles.brandChipTxt, { color: colors.inkPrimary }]}>{brandTitle}</Text>
                 <BadgeCheck color={colors.accentBlue} size={15} />
               </View>
               <StatusBadge label={`+91 ${user.mobile}`} tone="neutral" />
             </View>
 
             <View>
-              <Text style={[styles.balLabel, { color: colors.inkMuted }]}>Wallet balance</Text>
+              <Text style={[styles.balLabel, { color: colors.inkBody }]}>Wallet balance</Text>
               <Text style={[styles.balValue, { color: colors.inkPrimary }]}>₹{user.walletBalance}</Text>
             </View>
 
@@ -254,7 +244,7 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                 onPress={() => navigation.navigate('Withdraw')}
                 style={({ pressed }) => [
                   styles.heroPillBtn,
-                  { backgroundColor: colors.primarySoft, opacity: pressed ? 0.85 : 1 },
+                  { backgroundColor: 'rgba(8, 66, 160, 0.92)', opacity: pressed ? 0.85 : 1 },
                 ]}
               >
                 <ArrowUpRight color={colors.onPrimarySoft} size={17} />
@@ -264,16 +254,12 @@ export function HomeScreen({ navigation }: { navigation: any }) {
           </View>
         ) : (
           <View style={[styles.gpayBanner, { backgroundColor: colors.card, borderColor: colors.borderSubtle }]}>
+            <HeroBannerIllustration />
             <View style={styles.guestRow}>
-              <View style={{ flex: 1, gap: 6 }}>
+              <View style={{ flex: 1, gap: 6, maxWidth: '72%' }}>
                 <View style={styles.brandChip}>
-                  <View style={styles.fourDots}>
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayBlue }]} />
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayRed }]} />
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayYellow }]} />
-                    <View style={[styles.dotBrand, { backgroundColor: colors.gpayGreen }]} />
-                  </View>
-                  <Text style={[styles.brandChipTxt, { color: colors.inkBody }]}>{brandTitle}</Text>
+                  <BrandLogo size={26} radius={8} />
+                  <Text style={[styles.brandChipTxt, { color: colors.inkPrimary }]}>{brandTitle}</Text>
                 </View>
                 <Text style={[styles.spotlightTitle, { color: colors.inkPrimary }]}>
                   Fast play.{'\n'}Instant wallet.
@@ -288,56 +274,9 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                   <Text style={[styles.spotlightCtaTxt, { color: colors.onPrimary }]}>Sign in / Sign up</Text>
                 </Pressable>
               </View>
-              <View style={[styles.guestEmblem, { backgroundColor: colors.primarySoft, overflow: 'hidden' }]}>
-                {logoUrl ? (
-                  <Image
-                    source={{ uri: logoUrl }}
-                    onError={() => setLogoFailed(true)}
-                    style={styles.guestLogoImg}
-                  />
-                ) : (
-                  <Crown color={colors.onPrimarySoft} size={30} />
-                )}
-              </View>
             </View>
           </View>
         )}
-
-        {/* Premium GPay 4x2 Quick Action Grid (Multi-tonal M3 Squircles) */}
-        <View style={styles.quickGrid8}>
-          {[
-            { label: 'Add\nmoney', icon: ArrowDownLeft, bg: '#0F3820', border: '#1E5B37', fg: '#6DD58C', onPress: () => navigation.navigate(user ? 'Deposit' : 'Auth') },
-            { label: 'Withdraw\nfunds', icon: ArrowUpRight, bg: '#0842A0', border: '#1B5FC7', fg: '#D3E3FD', onPress: () => navigation.navigate(user ? 'Withdraw' : 'Auth') },
-            { label: 'Play\nmarket', icon: Dice2, bg: '#2C2147', border: '#4A3A73', fg: '#D0BCFF', onPress: handleQuickPlayFirst },
-            { label: 'Alerts &\nupdates', icon: Bell, bg: '#1D3648', border: '#2E5570', fg: '#A8C7FA', onPress: () => navigation.navigate('Notifications') },
-            { label: 'My\nactivity', icon: ReceiptText, bg: '#1A3A3A', border: '#295C5C', fg: '#80DEEA', onPress: () => navigation.navigate('BidsTab') },
-            { label: 'Bank &\nUPI', icon: Building2, bg: '#282A2C', border: '#444746', fg: '#E3E3E3', onPress: () => navigation.navigate(user ? 'BankDetails' : 'Auth') },
-            { label: 'Game\nrates', icon: Trophy, bg: '#3A2C0F', border: '#614A19', fg: '#FDD663', onPress: () => navigation.navigate('WinRates') },
-            { label: 'MPIN &\nsecurity', icon: ShieldCheck, bg: '#410E0B', border: '#69211C', fg: '#F2B8B5', onPress: () => navigation.navigate(user ? 'ChangeMpin' : 'Auth') },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <Pressable
-                key={item.label}
-                onPress={() => {
-                  Haptics.selectionAsync().catch(() => {});
-                  item.onPress();
-                }}
-                style={({ pressed }) => [
-                  styles.quickCell,
-                  { transform: [{ scale: pressed ? 0.93 : 1 }], opacity: pressed ? 0.85 : 1 },
-                ]}
-              >
-                <View style={[styles.quickCircle, { backgroundColor: item.bg, borderColor: item.border }]}>
-                  <Icon color={item.fg} size={23} strokeWidth={2.1} />
-                </View>
-                <Text style={[styles.quickLabel, { color: colors.inkPrimary }]} numberOfLines={2}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
 
         {/* GPay Centered Dashed UPI / Account ID Pill */}
         <Pressable
@@ -396,41 +335,6 @@ export function HomeScreen({ navigation }: { navigation: any }) {
             </View>
           </View>
         )}
-
-        {/* GPay Highlights / Accents Row (4 Multi-Tonal Google Accents) */}
-        <View style={styles.sectionWrap}>
-          <Text style={[styles.sectionTitle, { color: colors.inkPrimary }]}>Explore &amp; Rewards</Text>
-          <View style={styles.highlightsRow}>
-            {[
-              { title: 'Win Rates', bg: '#3A2C0F', border: '#614A19', accent: '#FDD663', icon: Trophy, onPress: () => navigation.navigate('WinRates') },
-              { title: 'My Money', bg: '#0842A0', border: '#1B5FC7', accent: '#D3E3FD', icon: Wallet, onPress: () => navigation.navigate('WalletTab') },
-              { title: 'Alerts', bg: '#0F3820', border: '#1E5B37', accent: '#6DD58C', icon: Bell, onPress: () => navigation.navigate('Notifications') },
-              { title: 'Top Pick', bg: '#410E0B', border: '#69211C', accent: '#F2B8B5', icon: Crown, onPress: handleQuickPlayFirst },
-            ].map((h) => {
-              const Icon = h.icon;
-              return (
-                <Pressable
-                  key={h.title}
-                  onPress={() => {
-                    Haptics.selectionAsync().catch(() => {});
-                    h.onPress();
-                  }}
-                  style={({ pressed }) => [
-                    styles.highlightItem,
-                    { transform: [{ scale: pressed ? 0.93 : 1 }], opacity: pressed ? 0.85 : 1 },
-                  ]}
-                >
-                  <View style={[styles.highlightIcon, { backgroundColor: h.bg, borderColor: h.border }]}>
-                    <Icon color={h.accent} size={22} strokeWidth={2.1} />
-                  </View>
-                  <Text style={[styles.highlightLbl, { color: colors.inkBody }]} numberOfLines={1}>
-                    {h.title}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
 
         {/* All Markets Filter Toolbar with GPay Dropdown */}
         <View style={styles.sectionHeader}>
@@ -718,6 +622,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 20,
     gap: 16,
+    overflow: 'hidden',
+    position: 'relative',
   },
   walletTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   guestRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },

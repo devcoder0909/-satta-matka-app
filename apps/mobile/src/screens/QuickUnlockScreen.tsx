@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { Check, Crown, Delete, Fingerprint, LogOut } from 'lucide-react-native';
+import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
@@ -66,7 +67,7 @@ export function QuickUnlockScreen() {
     <SafeAreaView edges={['top', 'bottom']} style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <View style={[styles.topStrip, { borderBottomColor: colors.borderSubtle }]}>
         <View style={styles.brandRow}>
-          <Crown color={colors.accentBlue} size={18} />
+          <BrandLogo size={24} radius={7} iconSize={14} />
           <Text style={[styles.brandTxt, { color: colors.inkPrimary }]}>MATKA KING</Text>
         </View>
         <Text style={{ fontSize: 12, fontWeight: '600', color: colors.inkMuted }}>

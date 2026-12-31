@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowRight, Crown, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react-native';
 import { BRAND_TOKENS } from '@matka-king/shared';
 import { mobileFetch } from '../api/client';
+import { BrandLogo } from '../components/BrandLogo';
 import { AppButton, AppTextField, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth, type UserProfile } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
@@ -149,9 +150,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.brandHeader}>
-            <View style={[styles.logoBox, { backgroundColor: colors.primarySoft }]}>
-              <Crown color={colors.onPrimarySoft} size={28} />
-            </View>
+            <BrandLogo size={60} radius={20} iconSize={30} />
             <Text style={[styles.brandTitle, { color: colors.inkPrimary }]}>
               {(() => {
                 const parts = (bootstrap?.brand.brandName || BRAND_TOKENS.brandName).toUpperCase().split(/\s+/);

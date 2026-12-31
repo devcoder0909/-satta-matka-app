@@ -21,6 +21,18 @@
       ]
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#131314",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 150,
+          "dark": {
+            "backgroundColor": "#131314",
+            "image": "./assets/splash-icon.png"
+          }
+        }
+      ],
       "expo-secure-store",
       [
         "expo-local-authentication",
