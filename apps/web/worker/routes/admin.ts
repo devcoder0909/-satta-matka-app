@@ -42,18 +42,44 @@ async function logAudit(db: D1Database, adminUser: string, action: string, targe
 adminRoutes.get('/dashboard', async (c) => {
   const db = c.env.DB;
   const istToday = nowIstDateStr();
-  const [usersAgg, marketsAgg, pendingDep, pendingWth, inProgressWth, todayBids, availability] = await Promise.all([
+  // Batched into 4 queries total (down from 7) + includes brandLogoUrl to eliminate extra /bootstrap call
+  const [usersAgg, marketsAgg, txAgg, todayBids, settingsRows] = await Promise.all([
     db.prepare("SELECT COUNT(*) AS cnt, COALESCE(SUM(wallet_balance_minor), 0) AS bal_minor FROM users WHERE status != 'anonymized'")
       .first<{ cnt: number; bal_minor: number }>(),
     db.prepare('SELECT COUNT(*) AS cnt FROM markets').first<{ cnt: number }>(),
-    db.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE type = 'DEPOSIT' AND status = 'PENDING'").first<{ cnt: number }>(),
-    db.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE type = 'WITHDRAW' AND status = 'PENDING'").first<{ cnt: number }>(),
-    db.prepare("SELECT COUNT(*) AS cnt FROM transactions WHERE type = 'WITHDRAW' AND status IN ('APPROVED','PROCESSING')").first<{ cnt: number }>(),
+    db
+      .prepare(
+        `SELECT
+           COALESCE(SUM(CASE WHEN type = 'DEPOSIT' AND status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pending_dep,
+           COALESCE(SUM(CASE WHEN type = 'WITHDRAW' AND status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pending_wth,
+           COALESCE(SUM(CASE WHEN type = 'WITHDRAW' AND status IN ('APPROVED','PROCESSING') THEN 1 ELSE 0 END), 0) AS in_progress_wth
+         FROM transactions`
+      )
+      .first<{ pending_dep: number; pending_wth: number; in_progress_wth: number }>(),
     db.prepare('SELECT COUNT(*) AS cnt, COALESCE(SUM(amount_minor), 0) AS vol_minor FROM user_bids WHERE bid_date = ?')
       .bind(istToday)
       .first<{ cnt: number; vol_minor: number }>(),
-    getSettingJson<ServiceAvailabilityConfig>(db, 'service_availability', { paused: false, message: '' }),
+    db
+      .prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('service_availability', 'brand_config')")
+      .all<{ setting_key: string; setting_value: string }>(),
   ]);
+
+  let availability: ServiceAvailabilityConfig = { paused: false, message: '' };
+  let brandLogoUrl: string | null = null;
+  for (const row of settingsRows.results) {
+    try {
+      if (row.setting_key === 'service_availability') {
+        availability = { ...availability, ...(JSON.parse(row.setting_value) as Partial<ServiceAvailabilityConfig>) };
+      } else if (row.setting_key === 'brand_config') {
+        const b = JSON.parse(row.setting_value) as Partial<BrandConfig>;
+        if (b.logoKey) {
+          brandLogoUrl = `/api/v1/public/assets/${b.logoKey.split('/').map(encodeURIComponent).join('/')}`;
+        }
+      }
+    } catch {
+      // Ignore malformed setting row
+    }
+  }
 
   return c.json({
     status: 'success',
@@ -62,12 +88,13 @@ adminRoutes.get('/dashboard', async (c) => {
       totalUsers: usersAgg?.cnt ?? 0,
       totalWallet: pointsDecimal(usersAgg?.bal_minor ?? 0),
       totalMarkets: marketsAgg?.cnt ?? 0,
-      pendingDeposits: pendingDep?.cnt ?? 0,
-      pendingWithdrawals: pendingWth?.cnt ?? 0,
-      inProgressWithdrawals: inProgressWth?.cnt ?? 0,
+      pendingDeposits: txAgg?.pending_dep ?? 0,
+      pendingWithdrawals: txAgg?.pending_wth ?? 0,
+      inProgressWithdrawals: txAgg?.in_progress_wth ?? 0,
       todayBidsCount: todayBids?.cnt ?? 0,
       todayBidsVolume: pointsDecimal(todayBids?.vol_minor ?? 0),
       serviceAvailability: availability,
+      brandLogoUrl,
     },
   });
 });
@@ -872,51 +899,83 @@ adminRoutes.get('/bids', async (c) => {
   });
 });
 
+function parseSetting<T>(map: Map<string, string>, key: string, fallback: T): T {
+  const raw = map.get(key);
+  if (!raw) return fallback;
+  try {
+    return { ...fallback, ...(JSON.parse(raw) as Partial<T>) };
+  } catch {
+    return fallback;
+  }
+}
+
 adminRoutes.get('/settings', async (c) => {
   const db = c.env.DB;
-  const [brand, authConfig, rates, terms, payment, withdrawal, availability, otpSecrets, pushConfig] = await Promise.all([
-    getSettingJson<BrandConfig>(db, 'brand_config', {
-      brandName: 'MATKA KING',
-      tagline: 'play. verify. win.',
-      brandColor: '#A8C7FA',
-      logoKey: '',
-      apkUrl: '',
-    }),
-    getSettingJson<AuthConfig>(db, 'auth_config', { mode: 'demo', otpEnabled: true, demoCodeHint: '1234' }),
-    loadGameRates(db).catch(() => DEFAULT_GAME_RATES),
-    getSettingJson<TermsRulesConfig>(db, 'terms_rules', { autoDep: '100', manualDep: '500', minWth: '500', maxWth: '99999', noticeText: '', customTerms: '' }),
-    getSettingJson<PaymentConfig>(db, 'payment_config', { upiId: '', payeeName: 'Matka King', whatsapp: '', directUpiEnabled: true, qrKey: '' }),
-    loadWithdrawalConfig(db),
-    getSettingJson<ServiceAvailabilityConfig>(db, 'service_availability', { paused: false, message: '' }),
-    getSettingJson<{
-      msg91AuthKey: string;
-      msg91TemplateId: string;
-      msg91SenderId: string;
-      firebaseApiKey: string;
-      firebaseProjectId: string;
-    }>(db, 'otp_provider_secrets', {
-      msg91AuthKey: '',
-      msg91TemplateId: '',
-      msg91SenderId: '',
-      firebaseApiKey: '',
-      firebaseProjectId: '',
-    }),
-    getSettingJson<{
-      enabled: boolean;
-      projectId: string;
-      senderId: string;
-      clientEmail: string;
-      privateKey: string;
-      defaultChannel: string;
-    }>(db, 'push_config', {
-      enabled: false,
-      projectId: '',
-      senderId: '',
-      clientEmail: '',
-      privateKey: '',
-      defaultChannel: 'default',
-    }),
-  ]);
+  // Single query replaces 9 separate system_settings round-trips
+  const settingsRows = await db
+    .prepare('SELECT setting_key, setting_value FROM system_settings')
+    .all<{ setting_key: string; setting_value: string }>();
+  const map = new Map<string, string>();
+  for (const row of settingsRows.results) map.set(row.setting_key, row.setting_value);
+
+  const brand = parseSetting<BrandConfig>(map, 'brand_config', {
+    brandName: 'MATKA KING',
+    tagline: 'play. verify. win.',
+    brandColor: '#A8C7FA',
+    logoKey: '',
+    apkUrl: '',
+  });
+  const authConfig = parseSetting<AuthConfig>(map, 'auth_config', {
+    mode: 'demo',
+    otpEnabled: true,
+    demoCodeHint: '1234',
+  });
+  const rates = parseSetting(map, 'game_win_rates', DEFAULT_GAME_RATES);
+  const terms = parseSetting<TermsRulesConfig>(map, 'terms_rules', {
+    autoDep: '100',
+    manualDep: '500',
+    minWth: '500',
+    maxWth: '99999',
+    noticeText: '',
+    customTerms: '',
+  });
+  const payment = parseSetting<PaymentConfig>(map, 'payment_config', {
+    upiId: '',
+    payeeName: 'Matka King',
+    whatsapp: '',
+    directUpiEnabled: true,
+    qrKey: '',
+  });
+  const withdrawal = parseSetting(map, 'withdrawal_config', {
+    minimum: '500.00',
+    maximum: '99999.00',
+    daily_limit: '99999.00',
+    fee: '0.00',
+    quick_amounts: [500, 1000, 2000, 5000],
+    processing_time: '24',
+    enabled: true,
+    version: '1',
+  });
+  const availability = parseSetting<ServiceAvailabilityConfig>(map, 'service_availability', {
+    paused: false,
+    message: '',
+  });
+  const otpSecrets = parseSetting(map, 'otp_provider_secrets', {
+    msg91AuthKey: '',
+    msg91TemplateId: '',
+    msg91SenderId: '',
+    firebaseApiKey: '',
+    firebaseProjectId: '',
+  });
+  const pushConfig = parseSetting(map, 'push_config', {
+    enabled: false,
+    projectId: '',
+    senderId: '',
+    clientEmail: '',
+    privateKey: '',
+    defaultChannel: 'default',
+  });
+
   return c.json({
     status: 'success',
     data: {

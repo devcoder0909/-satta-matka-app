@@ -21,9 +21,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sidebar, SidebarContent, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { MarketManagerSection, type AdminMarketRow } from '@/components/admin/MarketManagerSection';
-import { BidsSection, MembersSection } from '@/components/admin/MembersAndBidsSection';
-import { AnnouncementsSection, AuditLogSection, SettingsSection } from '@/components/admin/SettingsAndLogsSection';
-import { TransactionsSection } from '@/components/admin/TransactionsSection';
+const BidsSection = React.lazy(() => import('@/components/admin/MembersAndBidsSection').then((m) => ({ default: m.BidsSection })));
+const MembersSection = React.lazy(() => import('@/components/admin/MembersAndBidsSection').then((m) => ({ default: m.MembersSection })));
+const AnnouncementsSection = React.lazy(() => import('@/components/admin/SettingsAndLogsSection').then((m) => ({ default: m.AnnouncementsSection })));
+const AuditLogSection = React.lazy(() => import('@/components/admin/SettingsAndLogsSection').then((m) => ({ default: m.AuditLogSection })));
+const SettingsSection = React.lazy(() => import('@/components/admin/SettingsAndLogsSection').then((m) => ({ default: m.SettingsSection })));
+const TransactionsSection = React.lazy(() => import('@/components/admin/TransactionsSection').then((m) => ({ default: m.TransactionsSection })));
 import { apiRequest } from '@/lib/api';
 import { toast } from 'sonner';
 
@@ -49,6 +52,7 @@ interface DashboardMetrics {
   todayBidsCount: number;
   todayBidsVolume: string;
   serviceAvailability: { paused: boolean; message: string };
+  brandLogoUrl?: string | null;
 }
 
 function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: () => void }) {
@@ -61,15 +65,14 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
 
   const reloadAll = React.useCallback(async () => {
     try {
-      const [dashRes, mktRes, bootRes] = await Promise.all([
+      const [dashRes, mktRes] = await Promise.all([
         apiRequest<{ data: DashboardMetrics }>('/api/v1/admin/dashboard'),
         apiRequest<{ data: AdminMarketRow[] }>('/api/v1/admin/markets'),
-        apiRequest<{ data: { brand?: { logoUrl?: string | null } } }>('/api/v1/public/bootstrap').catch(() => null),
       ]);
       setMetrics(dashRes.data);
       setMarkets(mktRes.data);
-      if (bootRes?.data?.brand?.logoUrl) {
-        setBrandLogoUrl(bootRes.data.brand.logoUrl);
+      if (dashRes.data.brandLogoUrl) {
+        setBrandLogoUrl(dashRes.data.brandLogoUrl);
         setLogoFailed(false);
       } else {
         setBrandLogoUrl(null);
@@ -338,13 +341,21 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
           {tab === 'markets' && (
             <MarketManagerSection markets={markets} istDate={metrics?.istDate || ''} onReload={reloadAll} />
           )}
-          {tab === 'deposits' && <TransactionsSection mode="DEPOSIT" />}
-          {tab === 'withdrawals' && <TransactionsSection mode="WITHDRAW" />}
-          {tab === 'members' && <MembersSection />}
-          {tab === 'bids' && <BidsSection />}
-          {tab === 'announcements' && <AnnouncementsSection />}
-          {tab === 'settings' && <SettingsSection />}
-          {tab === 'audit' && <AuditLogSection />}
+          <React.Suspense
+            fallback={
+              <div className="rounded-2xl border border-[#444746]/50 bg-[#1E1F20] p-8 text-center text-sm text-muted-foreground">
+                Loading section...
+              </div>
+            }
+          >
+            {tab === 'deposits' && <TransactionsSection mode="DEPOSIT" />}
+            {tab === 'withdrawals' && <TransactionsSection mode="WITHDRAW" />}
+            {tab === 'members' && <MembersSection />}
+            {tab === 'bids' && <BidsSection />}
+            {tab === 'announcements' && <AnnouncementsSection />}
+            {tab === 'settings' && <SettingsSection />}
+            {tab === 'audit' && <AuditLogSection />}
+          </React.Suspense>
         </main>
       </div>
     </>
