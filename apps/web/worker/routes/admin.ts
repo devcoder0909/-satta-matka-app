@@ -803,7 +803,7 @@ adminRoutes.get('/bids', async (c) => {
 
 adminRoutes.get('/settings', async (c) => {
   const db = c.env.DB;
-  const [brand, authConfig, rates, terms, payment, withdrawal, availability] = await Promise.all([
+  const [brand, authConfig, rates, terms, payment, withdrawal, availability, otpSecrets, pushConfig] = await Promise.all([
     getSettingJson<BrandConfig>(db, 'brand_config', {
       brandName: 'MATKA KING',
       tagline: 'play. verify. win.',
@@ -817,8 +817,50 @@ adminRoutes.get('/settings', async (c) => {
     getSettingJson<PaymentConfig>(db, 'payment_config', { upiId: '', payeeName: 'Matka King', whatsapp: '', directUpiEnabled: true, qrKey: '' }),
     loadWithdrawalConfig(db),
     getSettingJson<ServiceAvailabilityConfig>(db, 'service_availability', { paused: false, message: '' }),
+    getSettingJson<{
+      msg91AuthKey: string;
+      msg91TemplateId: string;
+      msg91SenderId: string;
+      firebaseApiKey: string;
+      firebaseProjectId: string;
+    }>(db, 'otp_provider_secrets', {
+      msg91AuthKey: '',
+      msg91TemplateId: '',
+      msg91SenderId: '',
+      firebaseApiKey: '',
+      firebaseProjectId: '',
+    }),
+    getSettingJson<{
+      enabled: boolean;
+      projectId: string;
+      senderId: string;
+      clientEmail: string;
+      privateKey: string;
+      defaultChannel: string;
+    }>(db, 'push_config', {
+      enabled: false,
+      projectId: '',
+      senderId: '',
+      clientEmail: '',
+      privateKey: '',
+      defaultChannel: 'default',
+    }),
   ]);
-  return c.json({ status: 'success', data: { brand, authConfig, rates, terms, payment, withdrawal, availability } });
+  return c.json({
+    status: 'success',
+    data: {
+      brand,
+      authConfig,
+      rates,
+      terms,
+      payment,
+      withdrawal,
+      availability,
+      otpSecrets,
+      pushConfig,
+      storageMode: (c.env as { ASSETS_BUCKET?: unknown }).ASSETS_BUCKET ? 'r2' : 'd1',
+    },
+  });
 });
 
 adminRoutes.put('/settings', async (c) => {
@@ -826,7 +868,18 @@ adminRoutes.put('/settings', async (c) => {
   const body = await c.req.json().catch(() => null);
   const key = typeof body?.key === 'string' ? body.key : '';
   const value = body?.value;
-  const allowedKeys = ['brand_config', 'auth_config', 'game_win_rates', 'terms_rules', 'payment_config', 'withdrawal_config', 'service_availability', 'bonus_promotions'];
+  const allowedKeys = [
+    'brand_config',
+    'auth_config',
+    'game_win_rates',
+    'terms_rules',
+    'payment_config',
+    'withdrawal_config',
+    'service_availability',
+    'bonus_promotions',
+    'otp_provider_secrets',
+    'push_config',
+  ];
   if (!allowedKeys.includes(key) || !value || typeof value !== 'object') {
     return c.json({ status: 'error', message: 'Invalid settings payload.' }, 422);
   }

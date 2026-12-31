@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Bell, CheckCircle2, ImageIcon, KeyRound, MessageSquare, QrCode, Save, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
+import { Bell, CheckCircle2, Eye, EyeOff, ImageIcon, KeyRound, MessageSquare, QrCode, Save, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +17,22 @@ interface SettingsBundle {
   terms: { autoDep: string; manualDep: string; minWth: string; maxWth: string; noticeText: string; customTerms: string };
   payment: { upiId: string; payeeName: string; whatsapp: string; directUpiEnabled: boolean; qrKey: string };
   availability: { paused: boolean; message: string };
+  otpSecrets: {
+    msg91AuthKey: string;
+    msg91TemplateId: string;
+    msg91SenderId: string;
+    firebaseApiKey: string;
+    firebaseProjectId: string;
+  };
+  pushConfig: {
+    enabled: boolean;
+    projectId: string;
+    senderId: string;
+    clientEmail: string;
+    privateKey: string;
+    defaultChannel: string;
+  };
+  storageMode?: 'd1' | 'r2';
 }
 
 const AUTH_PROVIDERS: Array<{
@@ -52,6 +68,7 @@ const AUTH_PROVIDERS: Array<{
 export function SettingsSection() {
   const [data, setData] = React.useState<SettingsBundle | null>(null);
   const [savingKey, setSavingKey] = React.useState<string | null>(null);
+  const [showSecrets, setShowSecrets] = React.useState(false);
 
   const load = React.useCallback(async () => {
     try {
@@ -281,6 +298,129 @@ export function SettingsSection() {
               />
             </div>
           </div>
+
+          {/* Provider-Specific Live Credentials */}
+          {data.authConfig.mode === 'msg91' && (
+            <div className="space-y-3 rounded-2xl border border-[#444746]/70 bg-[#1E1F20]/90 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm font-semibold text-[#E3E3E3]">MSG91 SMS OTP Credentials</div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-full px-3 text-xs"
+                  onClick={() => setShowSecrets((v) => !v)}
+                >
+                  {showSecrets ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {showSecrets ? 'Hide Keys' : 'Show Keys'}
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="msg91-auth-key">Auth Key</Label>
+                  <Input
+                    id="msg91-auth-key"
+                    type={showSecrets ? 'text' : 'password'}
+                    placeholder="MSG91 Auth Key"
+                    value={data.otpSecrets.msg91AuthKey}
+                    onChange={(e) =>
+                      setData({ ...data, otpSecrets: { ...data.otpSecrets, msg91AuthKey: e.target.value } })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="msg91-template">DLT Template ID</Label>
+                  <Input
+                    id="msg91-template"
+                    placeholder="Template ID"
+                    value={data.otpSecrets.msg91TemplateId}
+                    onChange={(e) =>
+                      setData({ ...data, otpSecrets: { ...data.otpSecrets, msg91TemplateId: e.target.value } })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="msg91-sender">Sender ID</Label>
+                  <Input
+                    id="msg91-sender"
+                    placeholder="e.g. MATKAK"
+                    maxLength={10}
+                    value={data.otpSecrets.msg91SenderId}
+                    onChange={(e) =>
+                      setData({ ...data, otpSecrets: { ...data.otpSecrets, msg91SenderId: e.target.value } })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={savingKey === 'otp_provider_secrets'}
+                  onClick={() => saveSetting('otp_provider_secrets', data.otpSecrets)}
+                >
+                  <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                  {savingKey === 'otp_provider_secrets' ? 'Saving...' : 'Save MSG91 Keys'}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {data.authConfig.mode === 'firebase' && (
+            <div className="space-y-3 rounded-2xl border border-[#444746]/70 bg-[#1E1F20]/90 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm font-semibold text-[#E3E3E3]">Firebase Phone Auth Credentials</div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-full px-3 text-xs"
+                  onClick={() => setShowSecrets((v) => !v)}
+                >
+                  {showSecrets ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {showSecrets ? 'Hide Keys' : 'Show Keys'}
+                </Button>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="fb-api-key">Web API Key</Label>
+                  <Input
+                    id="fb-api-key"
+                    type={showSecrets ? 'text' : 'password'}
+                    placeholder="AIzaSy..."
+                    value={data.otpSecrets.firebaseApiKey}
+                    onChange={(e) =>
+                      setData({ ...data, otpSecrets: { ...data.otpSecrets, firebaseApiKey: e.target.value } })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="fb-project-id">Firebase Project ID</Label>
+                  <Input
+                    id="fb-project-id"
+                    placeholder="my-app-project-id"
+                    value={data.otpSecrets.firebaseProjectId}
+                    onChange={(e) =>
+                      setData({ ...data, otpSecrets: { ...data.otpSecrets, firebaseProjectId: e.target.value } })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={savingKey === 'otp_provider_secrets'}
+                  onClick={() => saveSetting('otp_provider_secrets', data.otpSecrets)}
+                >
+                  <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                  {savingKey === 'otp_provider_secrets' ? 'Saving...' : 'Save Firebase Keys'}
+                </Button>
+              </div>
+            </div>
+          )}
 
           {/* Aligned Footer Bar */}
           <div className="flex flex-col-reverse gap-3 border-t border-[#444746]/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -633,6 +773,132 @@ export function SettingsSection() {
               className="w-full sm:w-auto"
             >
               Save Availability State
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Push Notifications Setup (FCM) — Full-Width Card */}
+      <Card className="lg:col-span-2">
+        <CardHeader className="p-4 sm:p-6 pb-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0F3820] text-[#6DD58C]">
+                <Bell className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <CardTitle className="text-base sm:text-lg leading-snug">
+                  Push Notifications (Firebase FCM)
+                </CardTitle>
+                <CardDescription className="text-xs sm:text-sm leading-relaxed">
+                  Configure client Firebase Cloud Messaging credentials for live result alerts, deposits, and notices.
+                </CardDescription>
+              </div>
+            </div>
+            <Badge
+              variant={data.pushConfig.enabled && data.pushConfig.projectId ? 'success' : 'secondary'}
+              className="self-start sm:self-center shrink-0 px-3 py-1"
+            >
+              {data.pushConfig.enabled && data.pushConfig.projectId ? 'FCM ACTIVE' : 'NOT CONFIGURED'}
+            </Badge>
+          </div>
+        </CardHeader>
+
+        <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0 space-y-4">
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#444746]/70 bg-[#282A2C]/80 p-4">
+            <div className="min-w-0 space-y-0.5">
+              <Label htmlFor="push-enabled-switch" className="text-sm font-semibold text-[#E3E3E3] cursor-pointer">
+                Enable Push Delivery
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                Sends automated alerts when results are declared or announcements are published
+              </p>
+            </div>
+            <Switch
+              id="push-enabled-switch"
+              checked={data.pushConfig.enabled}
+              onCheckedChange={(enabled) =>
+                setData({ ...data, pushConfig: { ...data.pushConfig, enabled } })
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="fcm-project-id">FCM Project ID</Label>
+              <Input
+                id="fcm-project-id"
+                placeholder="e.g. my-client-app"
+                value={data.pushConfig.projectId}
+                onChange={(e) =>
+                  setData({ ...data, pushConfig: { ...data.pushConfig, projectId: e.target.value } })
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="fcm-sender-id">Sender ID</Label>
+              <Input
+                id="fcm-sender-id"
+                placeholder="e.g. 123456789012"
+                value={data.pushConfig.senderId}
+                onChange={(e) =>
+                  setData({ ...data, pushConfig: { ...data.pushConfig, senderId: e.target.value } })
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="fcm-channel">Default Android Channel</Label>
+              <Input
+                id="fcm-channel"
+                placeholder="default"
+                value={data.pushConfig.defaultChannel}
+                onChange={(e) =>
+                  setData({ ...data, pushConfig: { ...data.pushConfig, defaultChannel: e.target.value } })
+                }
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="fcm-client-email">Service Account Email</Label>
+              <Input
+                id="fcm-client-email"
+                placeholder="firebase-adminsdk@..."
+                value={data.pushConfig.clientEmail}
+                onChange={(e) =>
+                  setData({ ...data, pushConfig: { ...data.pushConfig, clientEmail: e.target.value } })
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="fcm-private-key">Service Account Private Key</Label>
+              <Input
+                id="fcm-private-key"
+                type={showSecrets ? 'text' : 'password'}
+                placeholder="-----BEGIN PRIVATE KEY-----..."
+                value={data.pushConfig.privateKey}
+                onChange={(e) =>
+                  setData({ ...data, pushConfig: { ...data.pushConfig, privateKey: e.target.value } })
+                }
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col-reverse gap-3 border-t border-[#444746]/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <Badge variant="outline" className="uppercase">
+                Storage: {data.storageMode === 'r2' ? 'Cloudflare R2' : 'D1 SQLite'}
+              </Badge>
+              <span>Stored securely in admin-only database settings.</span>
+            </div>
+            <Button
+              onClick={() => saveSetting('push_config', data.pushConfig)}
+              disabled={savingKey === 'push_config'}
+              className="w-full sm:w-auto shrink-0"
+            >
+              <Save className="h-4 w-4" aria-hidden="true" />
+              {savingKey === 'push_config' ? 'Saving...' : 'Save Push Config'}
             </Button>
           </div>
         </CardContent>
