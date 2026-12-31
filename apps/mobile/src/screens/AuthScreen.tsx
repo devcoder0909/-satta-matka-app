@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -9,7 +10,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowRight, Crown, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react-native';
 import { BRAND_TOKENS } from '@matka-king/shared';
 import { mobileFetch } from '../api/client';
 import { BrandLogo } from '../components/BrandLogo';
@@ -21,7 +24,21 @@ type Mode = 'LOGIN' | 'SIGNUP' | 'OTP' | 'FORGOT';
 
 export function AuthScreen({ onDone }: { onDone?: () => void }) {
   const { colors } = useAppTheme();
+  const navigation = useNavigation<any>();
   const { bootstrap, completeAuth } = useAuth();
+
+  function finishAuth() {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    if (onDone) {
+      onDone();
+      return;
+    }
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
+    }
+  }
   const [mode, setMode] = useState<Mode>('LOGIN');
   const [otpPurpose, setOtpPurpose] = useState<'signup' | 'reset_mpin'>('signup');
 
@@ -39,6 +56,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
   const cleanMobile = mobile.replace(/\D/g, '').slice(-10);
 
   async function handleLogin() {
+    Keyboard.dismiss();
     setError(null);
     if (cleanMobile.length !== 10) return setError('Enter a valid 10-digit mobile number.');
     if (!/^[0-9]{4}$/.test(mpin)) return setError('Enter your 4-digit MPIN.');
@@ -52,7 +70,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
         }
       );
       await completeAuth(res.accessToken, res.refreshToken, res.user);
-      onDone?.();
+      finishAuth();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to log in.');
     } finally {
@@ -61,6 +79,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
   }
 
   async function handleSignup() {
+    Keyboard.dismiss();
     setError(null);
     if (fullName.trim().length < 2) return setError('Enter your full name.');
     if (cleanMobile.length !== 10) return setError('Enter a valid 10-digit mobile number.');
@@ -81,7 +100,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
 
       if (!res.requiresOtp && res.accessToken && res.refreshToken && res.user) {
         await completeAuth(res.accessToken, res.refreshToken, res.user);
-        onDone?.();
+        finishAuth();
         return;
       }
       setDemoHint(res.demoCodeHint ?? null);
@@ -117,6 +136,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
   }
 
   async function handleVerifyOtp() {
+    Keyboard.dismiss();
     setError(null);
     if (!/^[0-9]{4,6}$/.test(otpCode.trim())) return setError('Enter the verification code.');
     if (otpPurpose === 'reset_mpin' && !/^[0-9]{4}$/.test(mpin)) {
@@ -137,7 +157,7 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
         }
       );
       await completeAuth(res.accessToken, res.refreshToken, res.user);
-      onDone?.();
+      finishAuth();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Verification failed.');
     } finally {
@@ -148,6 +168,18 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.canvas }]}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.flex}>
+        {navigation.canGoBack() && (
+          <View style={styles.topBackRow}>
+            <Pressable
+              onPress={() => navigation.goBack()}
+              hitSlop={10}
+              accessibilityLabel="Back"
+              style={[styles.topBackBtn, { backgroundColor: colors.card }]}
+            >
+              <ArrowLeft color={colors.inkPrimary} size={20} />
+            </Pressable>
+          </View>
+        )}
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.brandHeader}>
             <BrandLogo size={60} radius={20} iconSize={30} />
@@ -370,7 +402,9 @@ export function AuthScreen({ onDone }: { onDone?: () => void }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
-  container: { padding: 18, paddingTop: 24, paddingBottom: 32, gap: 18 },
+  topBackRow: { paddingHorizontal: 16, paddingTop: 8 },
+  topBackBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  container: { padding: 18, paddingTop: 12, paddingBottom: 32, gap: 18 },
   brandHeader: { alignItems: 'center', gap: 6 },
   logoBox: { width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   brandTitle: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
