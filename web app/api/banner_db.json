@@ -1,5 +1,0 @@
-{
-    "enabled": true,
-    "banner_html": "<div class=\"apk-download-banner\">\n    <div class=\"apk-banner-left\">\n        <div class=\"apk-banner-icon\"><i class=\"fa-brands fa-android\"></i></div>\n        <div class=\"apk-banner-info\">\n            <strong>Carlo 567 for Android</strong>\n            <span>Official Android App • Fast &amp; Secure</span>\n        </div>\n    </div>\n    <div class=\"apk-banner-right\">\n        <a href=\"https://matkabooking.online/downloads/Carlo567.apk\" class=\"btn-apk-download\" target=\"_blank\" rel=\"noopener noreferrer\">\n            <i class=\"fa-solid fa-cloud-arrow-down\"></i> <span>Download APK</span>\n        </a>\n    </div>\n</div>",
-    "updated_at": "2026-10-20 09:00:00"
-}

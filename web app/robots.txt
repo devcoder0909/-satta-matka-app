@@ -1,5 +1,0 @@
-User-agent: *
-Disallow: /scratch/
-Disallow: /database/
-Disallow: /tests/
-Sitemap: https://matkabooking.online/sitemap.xml
