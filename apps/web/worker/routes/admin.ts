@@ -1006,7 +1006,8 @@ adminRoutes.post('/settings/upload', async (c) => {
     ? (await getSettingJson<BrandConfig>(c.env.DB, 'brand_config', { brandName: '', tagline: '', brandColor: '#A8C7FA', logoKey: '' })).logoKey
     : (await getSettingJson<PaymentConfig>(c.env.DB, 'payment_config', { upiId: '', payeeName: '', whatsapp: '', directUpiEnabled: true, qrKey: '' })).qrKey;
 
-  const key = `${kind}/${randomId('ASSET_', 8)}.png`;
+  const ext = file.type === 'image/webp' ? 'webp' : file.type === 'image/jpeg' ? 'jpg' : 'png';
+  const key = `${kind}/${randomId('ASSET_', 8)}.${ext}`;
   try {
     await putStoredAsset(c.env, key, await file.arrayBuffer(), file.type || 'image/png');
   } catch (err) {
