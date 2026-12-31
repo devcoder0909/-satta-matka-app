@@ -742,6 +742,76 @@ adminRoutes.post('/members/:id/status', async (c) => {
   return c.json({ status: 'success' });
 });
 
+adminRoutes.put('/members/:id', async (c) => {
+  const admin = c.get('admin')!;
+  const id = Number(c.req.param('id'));
+  const body = await c.req.json().catch(() => null);
+  const parsed = z
+    .object({
+      fullName: z.string().trim().min(2).max(80).optional(),
+      mobile: z.string().trim().regex(/^[0-9]{10}$/, 'Enter a valid 10-digit mobile number.').optional(),
+      status: z.enum(['active', 'suspended']).optional(),
+      newMpin: z.string().trim().regex(/^[0-9]{4}$/, 'MPIN must be 4 digits.').optional().or(z.literal('')),
+    })
+    .safeParse(body);
+
+  if (!parsed.success || !Number.isInteger(id)) {
+    return c.json(
+      { status: 'error', message: parsed.success ? 'Invalid member ID.' : (parsed.error.issues[0]?.message ?? 'Invalid member update.') },
+      422
+    );
+  }
+
+  const current = await c.env.DB.prepare('SELECT user_id, full_name, mobile, status FROM users WHERE user_id = ? LIMIT 1')
+    .bind(id)
+    .first<{ user_id: number; full_name: string; mobile: string; status: string }>();
+  if (!current) return c.json({ status: 'error', message: 'Member not found.' }, 404);
+
+  const d = parsed.data;
+  const nextName = d.fullName ?? current.full_name;
+  const nextMobile = d.mobile ?? current.mobile;
+  const nextStatus = d.status ?? current.status;
+
+  try {
+    if (d.newMpin && /^[0-9]{4}$/.test(d.newMpin)) {
+      const mpinHash = await hashSecret(d.newMpin);
+      await c.env.DB.prepare(
+        'UPDATE users SET full_name = ?, mobile = ?, status = ?, mpin_hash = ?, failed_login_attempts = 0 WHERE user_id = ?'
+      )
+        .bind(nextName, nextMobile, nextStatus, mpinHash, id)
+        .run();
+    } else {
+      await c.env.DB.prepare('UPDATE users SET full_name = ?, mobile = ?, status = ? WHERE user_id = ?')
+        .bind(nextName, nextMobile, nextStatus, id)
+        .run();
+    }
+  } catch {
+    return c.json({ status: 'error', message: 'That mobile number is already used by another member.' }, 409);
+  }
+
+  await logAudit(c.env.DB, admin.username, 'UPDATE_MEMBER', String(id), `${nextName} (+91 ${nextMobile}) [${nextStatus}]`);
+  return c.json({ status: 'success', message: `${nextName} updated.` });
+});
+
+adminRoutes.delete('/members/:id', async (c) => {
+  const admin = c.get('admin')!;
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id)) return c.json({ status: 'error', message: 'Invalid member ID.' }, 422);
+
+  const current = await c.env.DB.prepare('SELECT full_name, mobile FROM users WHERE user_id = ? LIMIT 1')
+    .bind(id)
+    .first<{ full_name: string; mobile: string }>();
+  if (!current) return c.json({ status: 'error', message: 'Member not found.' }, 404);
+
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM refresh_tokens WHERE user_id = ?').bind(id),
+    c.env.DB.prepare('DELETE FROM referral_codes WHERE user_id = ?').bind(id),
+    c.env.DB.prepare('DELETE FROM users WHERE user_id = ?').bind(id),
+  ]);
+  await logAudit(c.env.DB, admin.username, 'DELETE_MEMBER', String(id), `${current.full_name} (+91 ${current.mobile})`);
+  return c.json({ status: 'success', message: `${current.full_name} deleted.` });
+});
+
 adminRoutes.post('/members/:id/adjust-balance', async (c) => {
   const admin = c.get('admin')!;
   const id = Number(c.req.param('id'));
