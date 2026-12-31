@@ -59,6 +59,15 @@ export function WalletScreen({ navigation }: { navigation: any }) {
     load().catch(() => {});
   }, [load]);
 
+  useEffect(() => {
+    const unsub = navigation.addListener('focus', () => {
+      if (accessToken) {
+        load().catch(() => {});
+      }
+    });
+    return unsub;
+  }, [navigation, accessToken, load]);
+
   async function onRefresh() {
     setRefreshing(true);
     await Promise.all([load().catch(() => {}), refreshProfile().catch(() => {})]);
@@ -225,6 +234,15 @@ export function BidsScreen({ navigation }: { navigation: any }) {
   useEffect(() => {
     load().catch(() => {});
   }, [load]);
+
+  useEffect(() => {
+    const unsub = navigation.addListener('focus', () => {
+      if (accessToken) {
+        load().catch(() => {});
+      }
+    });
+    return unsub;
+  }, [navigation, accessToken, load]);
 
   async function onRefresh() {
     setRefreshing(true);

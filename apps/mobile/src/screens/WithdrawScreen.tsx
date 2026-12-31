@@ -55,7 +55,27 @@ export function WithdrawScreen({ navigation }: { navigation: any }) {
   }, [accessToken]);
 
   async function handleSubmit() {
-    if (!accessToken || !cfg) return;
+    if (!accessToken) {
+      navigation.navigate('Auth');
+      return;
+    }
+    if (!cfg) {
+      Alert.alert('Still Loading', 'Withdrawal limits are still loading. Please wait a second and try again.');
+      return;
+    }
+    const amtNum = Number(amount);
+    if (!Number.isFinite(amtNum) || amtNum < Number(cfg.minimum)) {
+      Alert.alert('Invalid Amount', `Minimum withdrawal is ₹${cfg.minimum}.`);
+      return;
+    }
+    if (method === 'UPI' && !upiId.includes('@')) {
+      Alert.alert('Invalid UPI ID', 'Enter a valid UPI ID (e.g. yourname@okaxis).');
+      return;
+    }
+    if (method === 'BANK' && (!holderName.trim() || !bankName.trim() || accountNumber.length < 6 || accountNumber !== confirmAccountNumber || ifsc.trim().length !== 11)) {
+      Alert.alert('Check Bank Details', 'Enter holder name, bank name, matching account numbers, and valid 11-char IFSC.');
+      return;
+    }
     setBusy(true);
     try {
       const idempotencyKey = `WDR_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
