@@ -14,8 +14,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
+import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,17 +26,49 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   Delete,
   MessageCircle,
   QrCode,
   ShieldCheck,
-  Smartphone,
   Upload,
 } from 'lucide-react-native';
 import { getBaseUrl, mobileFetch } from '../api/client';
 import { AppButton, AppTextField, Card } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
+
+function GPayLogo({ size = 24 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+      <Path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+      <Path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
+      <Path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+    </Svg>
+  );
+}
+
+function PhonePeLogo({ size = 24 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx="12" cy="12" r="11" fill="#5F259F" />
+      <SvgText x="12" y="16.5" fill="#FFFFFF" fontSize="13" fontWeight="bold" textAnchor="middle">
+        पे
+      </SvgText>
+    </Svg>
+  );
+}
+
+function UpiBadgeIcon({ size = 22 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Rect x="1" y="4" width="22" height="16" rx="4" fill="#0842A0" />
+      <Path d="M7 15 L10 9 L13 15" stroke="#FBBC05" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M13 15 L16 9 L19 15" stroke="#34A853" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </Svg>
+  );
+}
 
 interface WalletPaymentInfo {
   upiId: string;
@@ -53,6 +87,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
   const [note, setNote] = useState('');
   const [paymentInfo, setPaymentInfo] = useState<WalletPaymentInfo | null>(null);
   const [showQr, setShowQr] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
   const [timerSec, setTimerSec] = useState(600);
   const [utr, setUtr] = useState('');
   const [imageUri, setImageUri] = useState<string | null>(null);
@@ -114,16 +149,47 @@ export function DepositScreen({ navigation }: { navigation: any }) {
     setAmount((prev) => (prev.length <= 1 ? '0' : prev.slice(0, -1)));
   }
 
-  function openUpiIntent(app: 'phonepe' | 'gpay' | 'any') {
+  async function copyUpiId() {
     if (!paymentInfo?.upiId) {
       Alert.alert('Unavailable', 'UPI ID is not configured yet.');
       return;
     }
-    const base = `upi://pay?pa=${encodeURIComponent(paymentInfo.upiId)}&pn=${encodeURIComponent(
-      paymentInfo.payeeName || 'Matka King'
-    )}&am=${encodeURIComponent(amount)}&cu=INR${note.trim() ? `&tn=${encodeURIComponent(note.trim())}` : ''}`;
-    const url = app === 'phonepe' ? base.replace('upi://', 'phonepe://') : app === 'gpay' ? base.replace('upi://', 'tez://upi/') : base;
-    Linking.openURL(url).catch(() => Linking.openURL(base).catch(() => Alert.alert('No UPI App', 'Scan the QR code below instead.')));
+    await Clipboard.setStringAsync(paymentInfo.upiId.trim());
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    setCopiedUpi(true);
+    setTimeout(() => setCopiedUpi(false), 2200);
+  }
+
+  async function openUpiIntent(app: 'phonepe' | 'gpay' | 'any') {
+    if (!paymentInfo?.upiId) {
+      Alert.alert('Unavailable', 'UPI ID is not configured yet.');
+      return;
+    }
+    const cleanUpi = paymentInfo.upiId.trim();
+    const cleanName = (paymentInfo.payeeName || 'Matka King').replace(/[^a-zA-Z0-9 ]/g, '').trim() || 'Matka King';
+    const amtNum = Number(amount);
+    const amtStr = Number.isFinite(amtNum) && amtNum > 0 ? amtNum.toFixed(2) : amount;
+    const cleanNote = (note.trim() || 'Wallet Deposit').replace(/[^a-zA-Z0-9 ]/g, '').trim() || 'Wallet Deposit';
+
+    // Copy UPI ID proactively so user can paste cleanly if their UPI app blocks un-signed deep links
+    await Clipboard.setStringAsync(cleanUpi).catch(() => {});
+
+    // Standard NPCI UPI URI avoids PhonePe security-decline & GPay banking-name lookup errors
+    const standardUrl = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodeURIComponent(cleanName)}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(cleanNote)}`;
+    try {
+      const supported = await Linking.canOpenURL(standardUrl);
+      if (supported) {
+        await Linking.openURL(standardUrl);
+        return;
+      }
+      await Linking.openURL(standardUrl);
+    } catch {
+      const appLabel = app === 'gpay' ? 'Google Pay' : app === 'phonepe' ? 'PhonePe' : 'your UPI app';
+      Alert.alert(
+        'UPI ID Copied!',
+        `Could not open ${appLabel} directly. Open ${appLabel}, paste ${cleanUpi}, and pay ₹${amtStr}. Then return here to submit UTR.`
+      );
+    }
   }
 
   async function pickScreenshot() {
@@ -398,26 +464,103 @@ export function DepositScreen({ navigation }: { navigation: any }) {
                 </View>
               </Card>
 
+              {/* Click-to-Copy UPI ID Card (100% reliable fallback against UPI security declines) */}
+              <Pressable
+                onPress={copyUpiId}
+                style={({ pressed }) => [
+                  styles.copyUpiCard,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: copiedUpi ? colors.success : colors.accentBlue,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: colors.inkMuted, letterSpacing: 0.6 }}>
+                    TAP TO COPY UPI ID
+                  </Text>
+                  <Text
+                    style={{ fontSize: 15, fontWeight: '800', color: colors.inkPrimary }}
+                    numberOfLines={1}
+                  >
+                    {paymentInfo?.upiId || 'Configured in Admin'}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.copyPill,
+                    { backgroundColor: copiedUpi ? colors.successSoft : colors.primarySoft },
+                  ]}
+                >
+                  {copiedUpi ? (
+                    <Check color={colors.success} size={15} />
+                  ) : (
+                    <Copy color={colors.onPrimarySoft} size={15} />
+                  )}
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '800',
+                      color: copiedUpi ? colors.success : colors.onPrimarySoft,
+                    }}
+                  >
+                    {copiedUpi ? 'Copied' : 'Copy'}
+                  </Text>
+                </View>
+              </Pressable>
+
               {paymentInfo?.directUpiEnabled && (
                 <View style={styles.upiGrid}>
                   <Pressable
                     onPress={() => openUpiIntent('gpay')}
-                    style={[styles.upiBtn, { backgroundColor: colors.cardElevated }]}
+                    style={({ pressed }) => [
+                      styles.upiBtn,
+                      {
+                        backgroundColor: colors.cardElevated,
+                        borderWidth: 1,
+                        borderColor: colors.borderSubtle,
+                        opacity: pressed ? 0.82 : 1,
+                      },
+                    ]}
                   >
-                    <Smartphone color={colors.gpayBlue} size={20} />
+                    <GPayLogo size={24} />
                     <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>Google Pay</Text>
                   </Pressable>
                   <Pressable
                     onPress={() => openUpiIntent('phonepe')}
-                    style={[styles.upiBtn, { backgroundColor: colors.cardElevated }]}
+                    style={({ pressed }) => [
+                      styles.upiBtn,
+                      {
+                        backgroundColor: colors.cardElevated,
+                        borderWidth: 1,
+                        borderColor: colors.borderSubtle,
+                        opacity: pressed ? 0.82 : 1,
+                      },
+                    ]}
                   >
-                    <Smartphone color="#C084FC" size={20} />
+                    <PhonePeLogo size={24} />
                     <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>PhonePe</Text>
                   </Pressable>
                 </View>
               )}
 
-              <AppButton title="Pay via Any UPI App" variant="tonal" onPress={() => openUpiIntent('any')} />
+              <Pressable
+                onPress={() => openUpiIntent('any')}
+                style={({ pressed }) => [
+                  styles.anyUpiBtn,
+                  { backgroundColor: colors.primarySoft, opacity: pressed ? 0.85 : 1 },
+                ]}
+              >
+                <UpiBadgeIcon size={24} />
+                <Text style={{ fontSize: 14, fontWeight: '800', color: colors.onPrimarySoft }}>
+                  Pay via Any UPI App
+                </Text>
+              </Pressable>
+
+              <Text style={{ fontSize: 11, color: colors.inkMuted, textAlign: 'center', lineHeight: 16, paddingHorizontal: 8 }}>
+                Tip: If your UPI app shows a security decline on direct links, paste the copied UPI ID or scan the QR below.
+              </Text>
 
               <Card>
                 <Pressable onPress={() => setShowQr((v) => !v)} style={styles.rowBetween}>
@@ -426,8 +569,8 @@ export function DepositScreen({ navigation }: { navigation: any }) {
                       <QrCode color={colors.onPrimarySoft} size={20} />
                     </View>
                     <View>
-                      <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>Scan QR or Copy UPI ID</Text>
-                      <Text style={{ fontSize: 12, color: colors.inkMuted }}>{paymentInfo?.upiId || 'Configured in Admin'}</Text>
+                      <Text style={{ fontWeight: '700', color: colors.inkPrimary }}>Scan QR Code</Text>
+                      <Text style={{ fontSize: 12, color: colors.inkMuted }}>{paymentInfo?.payeeName || 'Official Payee QR'}</Text>
                     </View>
                   </View>
                   {showQr ? <ChevronUp color={colors.inkMuted} size={18} /> : <ChevronDown color={colors.inkMuted} size={18} />}
@@ -435,7 +578,7 @@ export function DepositScreen({ navigation }: { navigation: any }) {
                 {showQr && paymentInfo?.qrUrl && (
                   <View style={styles.qrFrame}>
                     <Image
-                      source={{ uri: `${getBaseUrl()}${paymentInfo.qrUrl}` }}
+                      source={{ uri: `${getBaseUrl()}${paymentInfo.qrUrl.replace(/%2F/gi, '/')}` }}
                       style={styles.qrImg}
                       resizeMode="contain"
                     />
@@ -532,7 +675,33 @@ const styles = StyleSheet.create({
   timerTxt: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
   secureStrip: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14 },
   upiGrid: { flexDirection: 'row', gap: 10 },
-  upiBtn: { flex: 1, minHeight: 68, borderRadius: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  upiBtn: { flex: 1, minHeight: 68, borderRadius: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  copyUpiCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  copyPill: {
+    minHeight: 38,
+    paddingHorizontal: 14,
+    borderRadius: 9999,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  anyUpiBtn: {
+    minHeight: 52,
+    borderRadius: 9999,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
   qrCircle: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   qrFrame: { backgroundColor: '#FFFFFF', padding: 12, borderRadius: 16, alignSelf: 'center', marginTop: 14 },
   qrImg: { width: 184, height: 184 },
