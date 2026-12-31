@@ -25,8 +25,9 @@ export function BrandLogo({
   const logoUrl = useMemo(() => {
     const raw = bootstrap?.brand.logoUrl;
     if (!raw || failed) return null;
-    if (/^https?:\/\//i.test(raw)) return raw;
-    return `${getBaseUrl()}${raw.startsWith('/') ? raw : `/${raw}`}`;
+    const clean = raw.replace(/%2F/gi, '/');
+    if (/^https?:\/\//i.test(clean)) return clean;
+    return `${getBaseUrl()}${clean.startsWith('/') ? clean : `/${clean}`}`;
   }, [bootstrap?.brand.logoUrl, failed]);
 
   const borderRadius = radius ?? Math.round(size * 0.34);

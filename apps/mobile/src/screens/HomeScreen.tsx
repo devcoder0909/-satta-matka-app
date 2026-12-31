@@ -42,6 +42,9 @@ import { AppSelectField, Card, MarketCardSkeleton, StatusBadge } from '../compon
 import { useAuth, type MarketItem } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
 
+const ListGap = () => <View style={{ height: 12 }} />;
+const keyExtractorMarket = (m: MarketItem) => String(m.market_id);
+
 const AVATAR_TONES = [
   { bg: '#0842A0', fg: '#D3E3FD' },
   { bg: '#0F3820', fg: '#6DD58C' },
@@ -553,12 +556,12 @@ export function HomeScreen({ navigation }: { navigation: any }) {
 
       <FlatList
         data={filtered}
-        keyExtractor={(m) => String(m.market_id)}
+        keyExtractor={keyExtractorMarket}
         renderItem={renderMarket}
         ListHeaderComponent={renderHeader}
         ListFooterComponent={isSearching ? undefined : renderFooter}
         contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ItemSeparatorComponent={ListGap}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}

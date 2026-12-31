@@ -23,7 +23,6 @@ import {
   User,
 } from 'lucide-react-native';
 import { mobileFetch } from '../api/client';
-import { BrandLogo } from '../components/BrandLogo';
 import { AppButton, AppSelectField, AppTextField, Card, StatusBadge } from '../components/UiPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { useAppTheme } from '../theme/theme';
@@ -41,7 +40,15 @@ export function ProfileScreen({ navigation }: { navigation: any }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           <Card style={{ alignItems: 'center', gap: 10 }}>
-            <BrandLogo size={68} radius={24} iconSize={32} />
+            <View style={[styles.avatar, { backgroundColor: colors.primarySoft, borderWidth: 2, borderColor: colors.accentBlue }]}>
+              {user && user.fullName.trim().length > 0 ? (
+                <Text style={{ fontSize: 28, fontWeight: '800', color: colors.onPrimarySoft }}>
+                  {user.fullName.trim().charAt(0).toUpperCase()}
+                </Text>
+              ) : (
+                <User color={colors.onPrimarySoft} size={32} />
+              )}
+            </View>
             <Text style={{ fontSize: 20, fontWeight: '800', color: colors.inkPrimary }}>
               {user?.fullName ?? 'Guest Player'}
             </Text>

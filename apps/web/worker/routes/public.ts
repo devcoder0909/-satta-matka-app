@@ -15,6 +15,10 @@ import {
 import { getStoredAsset } from '../lib/storage.ts';
 import type { AppHonoEnv } from '../types.ts';
 
+function encodeAssetPath(key: string): string {
+  return key.split('/').map(encodeURIComponent).join('/');
+}
+
 export const publicRoutes = new Hono<AppHonoEnv>();
 
 publicRoutes.get('/bootstrap', async (c) => {
@@ -67,7 +71,7 @@ publicRoutes.get('/bootstrap', async (c) => {
     data: {
       brand: {
         ...brand,
-        logoUrl: brand.logoKey ? `/api/v1/public/assets/${encodeURIComponent(brand.logoKey)}` : null,
+        logoUrl: brand.logoKey ? `/api/v1/public/assets/${encodeAssetPath(brand.logoKey)}` : null,
       },
       auth: {
         mode: authConfig.mode,
@@ -154,8 +158,9 @@ publicRoutes.get('/charts/:marketName', async (c) => {
 });
 
 publicRoutes.get('/assets/:key{.+}', async (c) => {
-  const key = c.req.param('key');
-  if (!key.startsWith('brand-assets/') && !key.startsWith('payment-qr/')) {
+  const raw = c.req.param('key');
+  const key = decodeURIComponent(raw);
+  if (key.includes('..') || (!key.startsWith('brand-assets/') && !key.startsWith('payment-qr/'))) {
     return c.json({ status: 'error', message: 'Forbidden asset path.' }, 403);
   }
   const res = await getStoredAsset(c.env, key, 'public, max-age=3600');

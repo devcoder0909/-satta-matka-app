@@ -173,7 +173,7 @@ export function SettingsSection() {
 
   function assetPreviewUrl(key?: string) {
     if (!key) return null;
-    return `/api/v1/public/assets/${encodeURIComponent(key)}`;
+    return `/api/v1/public/assets/${key.split('/').map(encodeURIComponent).join('/')}`;
   }
 
   async function handleChangePassword(e: React.FormEvent) {

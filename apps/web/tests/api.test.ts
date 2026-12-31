@@ -171,24 +171,15 @@ test('Demo Phone + MPIN auth, deposit, bid placement, result settlement & correc
   assert.equal((boot.json.data as { brand: { brandName: string } }).brand.brandName, 'MATKA KING');
   assert.equal((boot.json.data as { auth: { demoMode: boolean } }).auth.demoMode, true);
 
-  // 2. Customer signup (Demo OTP mode)
+  // 2. Customer signup (Demo mode signs in immediately with no OTP friction)
   const signup = await callApi(env, '/api/v1/auth/signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ fullName: 'Rohan Sharma', mobile: '9876543210', mpin: '2580' }),
   });
   assert.equal(signup.res.status, 200);
-  assert.equal(signup.json.requiresOtp, true);
-  assert.equal(signup.json.demoCodeHint, '1234');
-
-  // 3. Verify Demo OTP -> returns tokens
-  const verify = await callApi(env, '/api/v1/auth/verify-otp', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mobile: '9876543210', code: '1234', purpose: 'signup' }),
-  });
-  assert.equal(verify.res.status, 200);
-  assert.ok(typeof verify.json.accessToken === 'string');
+  assert.equal(signup.json.requiresOtp, false);
+  assert.ok(typeof signup.json.accessToken === 'string');
 
   // 4. Phone + MPIN Login
   const login = await callApi(env, '/api/v1/auth/login', {
@@ -355,17 +346,13 @@ test('Demo Phone + MPIN auth, deposit, bid placement, result settlement & correc
 test('Withdrawal idempotency, encrypted REVEAL, and rejection refund', async () => {
   const env = createTestEnv();
 
-  await callApi(env, '/api/v1/auth/signup', {
+  const signup = await callApi(env, '/api/v1/auth/signup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ fullName: 'Asha Patel', mobile: '9988776655', mpin: '1122' }),
   });
-  const verify = await callApi(env, '/api/v1/auth/verify-otp', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ mobile: '9988776655', code: '1234', purpose: 'signup' }),
-  });
-  const token = verify.json.accessToken as string;
+  assert.equal(signup.json.requiresOtp, false);
+  const token = signup.json.accessToken as string;
 
   const adminLogin = await callApi(env, '/api/v1/auth/admin/login', {
     method: 'POST',

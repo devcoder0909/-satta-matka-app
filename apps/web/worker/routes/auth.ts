@@ -68,24 +68,28 @@ authRoutes.post('/signup', async (c) => {
   });
   const mpinHash = await hashSecret(mpin);
 
-  if (!authCfg.otpEnabled) {
+  if (authCfg.mode === 'demo' || !authCfg.otpEnabled) {
     const secret = getRequiredJwtSecret(c.env);
     const res = await c.env.DB.prepare(
-      "INSERT INTO users (full_name, mobile, mpin_hash, wallet_balance_minor, is_demo) VALUES (?, ?, ?, 0, ?) RETURNING user_id, full_name, mobile, wallet_balance_minor"
+      "INSERT INTO users (full_name, mobile, mpin_hash, wallet_balance_minor, is_demo, otp_verified_at) VALUES (?, ?, ?, 0, ?, datetime('now')) RETURNING user_id, full_name, mobile, wallet_balance_minor"
     )
       .bind(fullName, mobile, mpinHash, authCfg.mode === 'demo' ? 1 : 0)
       .first<{ user_id: number; full_name: string; mobile: string; wallet_balance_minor: number }>();
 
     if (!res) return c.json({ status: 'error', message: 'Unable to create account.' }, 500);
+    const refCode = `MK${String(res.user_id).padStart(4, '0')}`;
+    await c.env.DB.prepare('INSERT OR IGNORE INTO referral_codes (user_id, code) VALUES (?, ?)').bind(res.user_id, refCode).run();
     const tokens = await createTokenPair(c.env.DB, secret, res);
     return c.json({
       status: 'success',
       requiresOtp: false,
+      message: authCfg.mode === 'demo' ? 'Account created (demo mode).' : 'Account created.',
       user: {
         userId: res.user_id,
         fullName: res.full_name,
         mobile: res.mobile,
         walletBalance: pointsDecimal(res.wallet_balance_minor),
+        referralCode: refCode,
       },
       ...tokens,
     });
