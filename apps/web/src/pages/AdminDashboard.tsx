@@ -124,7 +124,7 @@ function DashboardShell({ adminName, onLogout }: { adminName: string; onLogout: 
               <div className="font-display text-sm font-extrabold tracking-tight text-[#E3E3E3]">
                 MATKA <span className="text-[#A8C7FA]">KING</span>
               </div>
-              <div className="text-[10px] font-semibold tracking-wider text-[#8E918F]">SAAS CONSOLE</div>
+              <div className="text-[10px] font-semibold tracking-wider text-[#8E918F]">ADMIN CONSOLE</div>
             </div>
           )}
         </div>
