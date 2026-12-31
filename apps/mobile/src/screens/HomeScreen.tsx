@@ -299,9 +299,9 @@ export function HomeScreen({ navigation }: { navigation: any }) {
         {/* Focused 3-Option Quick Bar: Money, Activity, Game Rate */}
         <View style={styles.threeQuickRow}>
           {[
-            { label: 'Money', sub: 'Wallet & UPI', icon: Wallet, bg: '#0F3820', border: '#1E5B37', fg: '#6DD58C', onPress: () => navigation.navigate('WalletTab') },
-            { label: 'Activity', sub: 'Bid history', icon: ReceiptText, bg: '#0842A0', border: '#1B5FC7', fg: '#D3E3FD', onPress: () => navigation.navigate('BidsTab') },
-            { label: 'Game Rate', sub: 'Win payouts', icon: Trophy, bg: '#3A2C0F', border: '#614A19', fg: '#FDD663', onPress: () => navigation.navigate('WinRates') },
+            { label: 'Money', icon: Wallet, bg: '#0F3820', border: '#1E5B37', fg: '#6DD58C', onPress: () => navigation.navigate('WalletTab') },
+            { label: 'Activity', icon: ReceiptText, bg: '#0842A0', border: '#1B5FC7', fg: '#D3E3FD', onPress: () => navigation.navigate('BidsTab') },
+            { label: 'Game Rate', icon: Trophy, bg: '#3A2C0F', border: '#614A19', fg: '#FDD663', onPress: () => navigation.navigate('WinRates') },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -326,9 +326,6 @@ export function HomeScreen({ navigation }: { navigation: any }) {
                 </View>
                 <Text style={[styles.threeQuickLabel, { color: colors.inkPrimary }]} numberOfLines={1}>
                   {item.label}
-                </Text>
-                <Text style={[styles.threeQuickSub, { color: colors.inkMuted }]} numberOfLines={1}>
-                  {item.sub}
                 </Text>
               </Pressable>
             );
@@ -755,7 +752,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   threeQuickLabel: { fontSize: 13, fontWeight: '800' },
-  threeQuickSub: { fontSize: 10, fontWeight: '600' },
   sectionWrap: { gap: 12 },
   avatarGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 },
   avatarGridItem: { width: '25%', alignItems: 'center', gap: 6 },
